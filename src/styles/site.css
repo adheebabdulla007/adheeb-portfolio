@@ -1,19 +1,19 @@
-/* Dubai dusk. Change the palette here. */
+/* Sand, warm black and coral. Change the palette here. */
 :root {
-  --teal: #0e3b43;
-  --teal-2: #14505a;
-  --teal-3: #1d6470;
+  --teal: #1c1a17;      /* warm near-black (dark bands) */
+  --teal-2: #2a2723;
+  --teal-3: #38342e;
   --sand: #eadbc3;
   --sand-2: #f4ecdf;
   --paper: #fbf7f0;
   --coral: #ff6b4a;
   --coral-ink: #a3301a;
   --coral-lit: #ff8f75;   /* coral for text on teal/ink */   /* coral for text on light grounds */
-  --ink: #0b2328;
-  --muted: #4b6167;
+  --ink: #171512;
+  --muted: #5c554b;
   --on-teal: #f4ecdf;
-  --on-teal-muted: #a9c2c3;
-  --line: #0e3b4322;
+  --on-teal-muted: #b9b0a2;
+  --line: #1c1a1722;
   --line-teal: #ffffff22;
 
   --sans: 'Geist Variable', 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
@@ -91,10 +91,9 @@ a { color: inherit; }
 .hero h1 .serif { letter-spacing: -0.02em; }
 .hero .who { font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem); color: var(--muted); max-width: 34rem; margin-bottom: 2.25rem; }
 .hero .who b { color: var(--ink); font-weight: 600; }
-.hero-photo { position: relative; background: var(--teal); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
-.hero-photo::before { content: ''; position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--coral); left: 50%; top: 18%; translate: -50% 0; }
+.hero-photo { position: relative; background: var(--sand); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
 .hero-photo img { position: relative; width: min(100%, 40rem); height: auto; object-fit: contain; object-position: bottom; }
-.hero-photo .tag { position: absolute; left: 1.25rem; bottom: 1.25rem; z-index: 2; font: 500 .8rem/1 var(--mono); color: var(--on-teal); background: #0b23288c; padding: .55rem .75rem; border-radius: 99px; backdrop-filter: blur(6px); }
+.hero-photo .tag { position: absolute; left: 1.25rem; bottom: 1.25rem; z-index: 2; font: 500 .8rem/1 var(--mono); color: var(--on-teal); background: #1c1a17d9; padding: .55rem .75rem; border-radius: 99px; backdrop-filter: blur(6px); }
 @media (max-width: 54rem) {
   .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .hero-copy { padding-inline: var(--gutter); padding-bottom: 2.5rem; }
@@ -225,7 +224,7 @@ a { color: inherit; }
 
 .card { border-radius: var(--r); padding: clamp(1.25rem, 3vw, 2rem); background: var(--sand-2); }
 .teal .card { background: var(--teal-2); }
-.ink .card { background: #12333a; }
+.ink .card { background: #26231f; }
 
 /* Pipeline (progression) */
 .path { display: grid; gap: .55rem; counter-reset: s; }
