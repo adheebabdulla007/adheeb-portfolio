@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import Page from '../layouts/Page.astro';
+import Counter from '../components/Counter.astro';
+import cutout from '../assets/adheeb-cutout.png';
+import { me, projects } from '../data/site';
+
+const base = import.meta.env.BASE_URL;
+const art: Record<string, string> = {
+  'gcc-onboarding': `<svg viewBox="0 0 300 300" fill="none"><g stroke="#ff6b4a" stroke-width="2"><rect x="20" y="60" width="90" height="60" rx="12"/><rect x="20" y="140" width="90" height="60" rx="12"/><rect x="20" y="220" width="90" height="60" rx="12"/><path d="M110 90h50M110 170h50M110 250h50M160 90v160"/></g><rect x="180" y="130" width="110" height="80" rx="16" fill="#ff6b4a"/><path d="M160 170h20" stroke="#ff6b4a" stroke-width="2"/></svg>`,
+  'jewellery-erp': `<svg viewBox="0 0 300 300" fill="none"><ellipse cx="170" cy="190" rx="90" ry="96" stroke="#0e3b43" stroke-width="22"/><path d="M120 80l25-40h50l25 40-50 40z" fill="#ff6b4a"/></svg>`,
+  pursuit: `<svg viewBox="0 0 300 300" fill="none" stroke="#0b2328" stroke-width="2"><circle cx="70" cy="80" r="26"/><circle cx="70" cy="220" r="26"/><rect x="150" y="120" width="120" height="70" rx="16" fill="#0b2328"/><path d="M96 80c40 0 30 60 54 60M96 220c40 0 30-60 54-60"/></svg>`,
+  'speech-ai': `<svg viewBox="0 0 300 300" fill="none" stroke="#ff6b4a" stroke-width="6" stroke-linecap="round"><path d="M30 150v0M60 120v60M90 90v120M120 130v40M150 70v160M180 110v80M210 140v20M240 100v100M270 150v0"/></svg>`,
+};
+---
+<Page>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="chip">{me.status}</p>
+      <h1 id="hero-title">Software that <span class="serif">businesses</span> run on.</h1>
+      <p class="who">
+        I'm Adheeb, a <b>.NET software engineer</b>. For the past year I built and fixed a jewellery ERP used by 500+ retailers, and
+        I was the <b>sole developer of the platform that took the company's first GCC client live</b>.
+      </p>
+      <div class="btns">
+        <a class="btn solid" href={`${base}#work`}>See the work</a>
+        <a class="btn line" href={me.whatsapp}>WhatsApp me</a>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <Image src={cutout} alt="Adheeb Abdulla" widths={[420, 640, 900]} sizes="(max-width: 54rem) 28rem, 40rem" loading="eager" fetchpriority="high" format="webp" />
+      <span class="tag">Dubai, UAE</span>
+    </div>
+  </section>
+
+  <section class="proof" aria-label="Highlights">
+    <ul class="wrap">
+      <li><b>7 months</b><span>to Best Developer of the Month, company-wide (May 2026)</span></li>
+      <li><b>130K+</b><span>vouchers onboarded for a GCC jewellery retailer</span></li>
+      <li><b>14</b><span>locations taken live on the ERP</span></li>
+      <li><b>500+</b><span>retail clients on the ERP I worked on</span></li>
+    </ul>
+  </section>
+
+  <section class="band" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="center rv">
+        <p class="eyebrow">The work</p>
+        <h2 class="h2" id="work-title">What I’ve built.</h2>
+      </div>
+      <div class="lineup">
+        {projects.map((p) => (
+          <a class={`tile ${p.tone} rv`} href={`${base}work/${p.slug}/`}>
+            <div>
+              <p class="k">{p.kicker}</p>
+              <h3>{p.name}</h3>
+              <p>{p.line}</p>
+            </div>
+            <span class="go">Explore</span>
+            <span class="art" aria-hidden="true" set:html={art[p.slug]} />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band teal" aria-labelledby="counter-title">
+    <div class="wrap">
+      <div class="rv">
+        <p class="eyebrow">Try it</p>
+        <h2 class="h2" id="counter-title">Ring up a sale.</h2>
+        <p class="lede">At a jewellery counter, one sale is weight × gold rate, plus making charges, plus VAT. It also moves a tagged item out of stock and posts to the accounts. That's the domain I build for. Try it below.</p>
+      </div>
+      <Counter />
+      <p class="note">A simplified illustration with sample data. It isn't company software.</p>
+    </div>
+  </section>
+
+  <section class="band" id="about" aria-labelledby="about-title">
+    <div class="wrap about">
+      <div class="story rv">
+        <p class="eyebrow">About</p>
+        <h2 class="h2" id="about-title" style="margin-bottom:2rem">I learn the business first.</h2>
+        <p>I joined Logiology in October 2025 to work on their jewellery ERP: sales, purchase, schemes, reports and printing. By December I was on site with clients, turning how their shops actually work into requirements.</p>
+        <p>In January the company started its first GCC expansion, and I was given the onboarding application to build from scratch. I owned it alone, from the first automated customer record to a live client.</p>
+        <p>Now I'm in Dubai, looking for my next team.</p>
+        <div class="award">
+          <b>Best Developer of the Month, May 2026</b>
+          <span>Company-wide, among junior and senior engineers. For ERP development and ownership of the GCC onboarding application.</span>
+        </div>
+      </div>
+      <div class="rv">
+        <ol class="steps-list" aria-label="Experience and education">
+          <li><span class="when">2026 –</span><div><b>Dubai</b><span>Open to Software Engineer, .NET Developer and Technical Consultant roles</span></div></li>
+          <li><span class="when">Oct 25 – Aug 26</span><div><b>Software Developer, Logiology Solutions</b><span>Jewellery ERP · GCC onboarding platform</span></div></li>
+          <li><span class="when">Aug – Sep 25</span><div><b>AI/ML Trainee, HeveaHill Technologies</b><span>Healthcare voice agent prototype</span></div></li>
+          <li><span class="when">2021 – 25</span><div><b>B.Tech, Information Technology</b><span>College of Engineering Thalassery</span></div></li>
+        </ol>
+        <div class="skills">
+          <div><h4>Backend</h4><p>C#, .NET 10, .NET Framework, ASP.NET Core, Entity Framework, LINQ, WPF, WCF</p></div>
+          <div><h4>Data</h4><p>SQL Server, T-SQL, Redis, RabbitMQ, JSON pipelines</p></div>
+          <div><h4>ERP domain</h4><p>Sales and purchase, inventory, schemes, accounting vouchers, multi-branch, GST and VAT</p></div>
+          <div><h4>Testing and tools</h4><p>xUnit, Testcontainers, Playwright, FlaUI, Git, Azure DevOps, Docker, GitHub Actions</p></div>
+          <div><h4>Front end</h4><p>React, TypeScript</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band teal contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <p class="eyebrow">Contact</p>
+      <h2 id="contact-title" class="rv">Let's talk.</h2>
+      <p class="lede">I'm in Dubai and can start now. The fastest way to reach me is WhatsApp or a call.</p>
+      <div class="ways">
+        <a href={me.whatsapp}><span>WhatsApp</span><b>Message me</b></a>
+        <a href={me.tel}><span>Call</span><b>{me.phone}</b></a>
+        <a href={`mailto:${me.email}`}><span>Email</span><b>{me.email}</b></a>
+        <a href={me.linkedin}><span>LinkedIn</span><b>adheeb-abdullavp</b></a>
+        <a href={me.github}><span>GitHub</span><b>adheebabdulla007</b></a>
+        <a href={`${base}${me.cv}`}><span>CV</span><b>Download PDF</b></a>
+      </div>
+    </div>
+  </section>
+</Page>

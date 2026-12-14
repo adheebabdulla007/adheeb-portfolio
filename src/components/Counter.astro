@@ -1,0 +1,131 @@
+---
+// "Ring up a sale": one jewellery counter sale, and what it touches.
+// Sample items and rates. Logic runs in the browser; works without a backend.
+---
+<div class="counter" data-counter>
+  <div class="panel">
+    <h3>1 · Pick an item from the tray</h3>
+    <div class="items" role="group" aria-label="Items in stock" data-items>
+      <noscript><p class="note">Turn on JavaScript to try the counter.</p></noscript>
+    </div>
+    <p class="note">Sample items and gold rates, in AED per gram.</p>
+  </div>
+  <div class="panel">
+    <h3>2 · The bill</h3>
+    <div class="bill" data-bill aria-live="polite"><p class="hint">Choose an item to see the price build up.</p></div>
+    <div class="demo-actions">
+      <button class="btn hot" type="button" data-sell disabled>Complete sale</button>
+      <button class="btn line" type="button" data-reset>Reset tray</button>
+    </div>
+    <div class="post">
+      <div class="box" data-stock><h4>Stock</h4><p class="empty">Waiting for a sale.</p></div>
+      <div class="box" data-ledger><h4>Accounts</h4><p class="empty">Waiting for a sale.</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Item = { id: string; tag: string; name: string; purity: string; grams: number; rate: number; making: number; stone: number; qty: number };
+  const start: Item[] = [
+    { id: 'bangle', tag: '22K-BNG-0142', name: 'Gold bangle', purity: '22K', grams: 18.25, rate: 480.5, making: 18, stone: 0, qty: 3 },
+    { id: 'ring', tag: '18K-RNG-0087', name: 'Diamond ring', purity: '18K', grams: 4.12, rate: 393.25, making: 35, stone: 1450, qty: 2 },
+    { id: 'chain', tag: '21K-CHN-0311', name: 'Gold chain', purity: '21K', grams: 12.64, rate: 460, making: 12, stone: 0, qty: 4 },
+    { id: 'anklet', tag: '925-ANK-0019', name: 'Silver anklet', purity: '925', grams: 32, rate: 4.1, making: 2, stone: 0, qty: 5 },
+  ];
+  const VAT = 0.05;
+  const aed = (n: number) => 'AED ' + n.toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const g = (n: number) => n.toFixed(3) + ' g';
+
+  const root = document.querySelector<HTMLElement>('[data-counter]')!;
+  const itemsEl = root.querySelector<HTMLElement>('[data-items]')!;
+  const billEl = root.querySelector<HTMLElement>('[data-bill]')!;
+  const stockEl = root.querySelector<HTMLElement>('[data-stock]')!;
+  const ledgerEl = root.querySelector<HTMLElement>('[data-ledger]')!;
+  const sellBtn = root.querySelector<HTMLButtonElement>('[data-sell]')!;
+  const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+
+  let tray = start.map((i) => ({ ...i }));
+  let picked: Item | null = null;
+
+  const price = (i: Item) => {
+    const metal = i.grams * i.rate;
+    const making = i.grams * i.making;
+    const net = metal + making + i.stone;
+    const vat = net * VAT;
+    return { metal, making, net, vat, total: net + vat };
+  };
+
+  function row(label: string, value: string, cls = '') {
+    const d = document.createElement('div');
+    d.className = 'row ' + cls;
+    const a = document.createElement('span'); a.textContent = label;
+    const b = document.createElement('span'); b.textContent = value;
+    d.append(a, b);
+    return d;
+  }
+
+  function drawItems() {
+    itemsEl.replaceChildren(...tray.map((i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'item';
+      b.setAttribute('aria-pressed', String(picked?.id === i.id));
+      b.disabled = i.qty === 0;
+      const name = document.createElement('b'); name.textContent = `${i.purity} ${i.name}`;
+      const meta = document.createElement('small'); meta.textContent = `${g(i.grams)} · ${i.tag}`;
+      const stock = document.createElement('span'); stock.className = 'stock'; stock.textContent = i.qty ? `${i.qty} in stock` : 'Sold out';
+      b.append(name, stock, meta);
+      b.addEventListener('click', () => { picked = i; drawItems(); drawBill(); });
+      return b;
+    }));
+  }
+
+  function drawBill() {
+    if (!picked) { billEl.innerHTML = '<p class="hint">Choose an item to see the price build up.</p>'; sellBtn.disabled = true; return; }
+    const p = price(picked);
+    const rows = [
+      row(`${g(picked.grams)} × ${aed(picked.rate)}`, aed(p.metal)),
+      row(`Making, ${aed(picked.making)} / g`, aed(p.making)),
+    ];
+    if (picked.stone) rows.push(row('Diamond (certified)', aed(picked.stone)));
+    rows.push(row('VAT 5%', aed(p.vat)), row('Total', aed(p.total), 'total'));
+    billEl.replaceChildren(...rows);
+    sellBtn.disabled = picked.qty === 0;
+  }
+
+  function line(left: string, right: string, ok = false) {
+    const d = document.createElement('div'); d.className = 'line-in' + (ok ? ' ok' : '');
+    const a = document.createElement('span'); a.textContent = left;
+    const b = document.createElement('span'); b.textContent = right;
+    d.append(a, b); return d;
+  }
+
+  function flash(el: HTMLElement) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+
+  sellBtn.addEventListener('click', () => {
+    if (!picked || picked.qty === 0) return;
+    const p = price(picked);
+    const before = picked.qty;
+    picked.qty -= 1;
+    const h = (t: string) => { const e = document.createElement('h4'); e.textContent = t; return e; };
+    stockEl.replaceChildren(h('Stock'),
+      line(picked.tag, 'Sold', true),
+      line(`${picked.purity} ${picked.name}`, `${before} → ${picked.qty} pcs`),
+      line('Weight out', '−' + g(picked.grams)));
+    ledgerEl.replaceChildren(h('Accounts'),
+      line('Dr Cash / card', aed(p.total)),
+      line('Cr Sales', aed(p.net)),
+      line('Cr VAT payable', aed(p.vat)),
+      line('Balanced', '✓', true));
+    flash(stockEl); flash(ledgerEl);
+    drawItems(); drawBill();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    tray = start.map((i) => ({ ...i })); picked = null;
+    const empty = (t: string) => { const h = document.createElement('h4'); h.textContent = t; const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Waiting for a sale.'; return [h, p]; };
+    stockEl.replaceChildren(...empty('Stock')); ledgerEl.replaceChildren(...empty('Accounts'));
+    drawItems(); drawBill();
+  });
+
+  drawItems();
+</script>

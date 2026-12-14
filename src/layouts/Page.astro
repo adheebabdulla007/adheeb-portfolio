@@ -1,0 +1,76 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/site.css';
+import { me } from '../data/site';
+
+interface Props { title?: string; description?: string; nav?: 'work' | 'about' | 'contact'; }
+const { title, description = me.summary, nav } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const full = title ? `${title} · ${me.name}` : `${me.name} · Software Engineer in Dubai`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = new URL(`${base}og.jpg`, Astro.site);
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Person', name: me.name, jobTitle: me.role,
+  email: `mailto:${me.email}`, telephone: '+971508743256',
+  address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
+  worksFor: undefined, url: new URL(base, Astro.site).toString(), sameAs: [me.linkedin, me.github],
+  knowsAbout: ['C#', '.NET', 'ASP.NET Core', 'SQL Server', 'ERP', 'Jewellery retail'],
+};
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#0e3b43" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="mark" href={base}>{me.name}</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href={`${base}#work`} aria-current={nav === 'work' ? 'page' : undefined}>Work</a></li>
+          <li class="hide-s"><a href={`${base}#about`}>About</a></li>
+          <li><a href={`${base}${me.cv}`}>CV</a></li>
+          <li><a class="cta" href={`${base}#contact`}>Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="foot">
+    <div class="wrap">
+      <span>{me.name} · Software Engineer · Dubai</span>
+      <span><a href={`mailto:${me.email}`}>{me.email}</a> · <a href={me.tel}>{me.phone}</a></span>
+    </div>
+  </footer>
+  <script>
+    const els = document.querySelectorAll('.rv');
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const seen = new IntersectionObserver((list) => {
+        for (const e of list) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -10% 0px' });
+      els.forEach((el) => seen.observe(el));
+    } else els.forEach((el) => el.classList.add('in'));
+  </script>
+</body>
+</html>
