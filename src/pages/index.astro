@@ -15,7 +15,7 @@ const art: Record<string, string> = {
 ---
 <Page>
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
+    <div class="wrap">
       <p class="chip">{me.status}</p>
       <h1 id="hero-title">Software that <span class="serif">businesses</span> run on.</h1>
       <p class="who">
@@ -26,10 +26,6 @@ const art: Record<string, string> = {
         <a class="btn solid" href={`${base}#work`}>See the work</a>
         <a class="btn line" href={me.whatsapp}>WhatsApp me</a>
       </div>
-    </div>
-    <div class="hero-photo">
-      <Image src={cutout} alt="Adheeb Abdulla" widths={[420, 640, 900]} sizes="(max-width: 54rem) 28rem, 40rem" loading="eager" fetchpriority="high" format="webp" />
-      <span class="tag">Dubai, UAE</span>
     </div>
   </section>
 
@@ -78,6 +74,10 @@ const art: Record<string, string> = {
 
   <section class="band" id="about" aria-labelledby="about-title">
     <div class="wrap about">
+      <figure class="about-photo rv">
+        <Image src={cutout} alt="Adheeb Abdulla" widths={[360, 560, 800]} sizes="(max-width: 54rem) 90vw, 30rem" format="webp" />
+        <figcaption>Dubai, UAE</figcaption>
+      </figure>
       <div class="story rv">
         <p class="eyebrow">About</p>
         <h2 class="h2" id="about-title" style="margin-bottom:2rem">I learn the business first.</h2>
@@ -89,6 +89,8 @@ const art: Record<string, string> = {
           <span>Company-wide, among junior and senior engineers. For ERP development and ownership of the GCC onboarding application.</span>
         </div>
       </div>
+    </div>
+    <div class="wrap about about-more">
       <div class="rv">
         <ol class="steps-list" aria-label="Experience and education">
           <li><span class="when">2026 –</span><div><b>Dubai</b><span>Open to Software Engineer, .NET Developer and Technical Consultant roles</span></div></li>
@@ -96,7 +98,9 @@ const art: Record<string, string> = {
           <li><span class="when">Aug – Sep 25</span><div><b>AI/ML Trainee, HeveaHill Technologies</b><span>Healthcare voice agent prototype</span></div></li>
           <li><span class="when">2021 – 25</span><div><b>B.Tech, Information Technology</b><span>College of Engineering Thalassery</span></div></li>
         </ol>
-        <div class="skills">
+      </div>
+      <div class="rv">
+        <div class="skills" style="margin-top:0">
           <div><h4>Backend</h4><p>C#, .NET 10, .NET Framework, ASP.NET Core, Entity Framework, LINQ, WPF, WCF</p></div>
           <div><h4>Data</h4><p>SQL Server, T-SQL, Redis, RabbitMQ, JSON pipelines</p></div>
           <div><h4>ERP domain</h4><p>Sales and purchase, inventory, schemes, accounting vouchers, multi-branch, GST and VAT</p></div>
