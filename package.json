@@ -1,8 +1,31 @@
 {
   "name": "adheeb-portfolio",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node scripts/build.mjs", "check": "node --check cinema.js && node --test tests/*.test.mjs" },
-  "engines": { "node": ">=18" }
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/site.test.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "astro": "^7.5.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.0",
+    "typescript": "^6.0.3"
+  }
 }

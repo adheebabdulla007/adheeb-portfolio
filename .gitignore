@@ -1,7 +1,5 @@
 node_modules/
 dist/
-.sites-runtime/
-.env
-.env.*
-*.log
-assets/adheeb-photo.jpeg
+.astro/
+qa/
+.DS_Store

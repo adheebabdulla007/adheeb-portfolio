@@ -1,0 +1,47 @@
+---
+import Page from './Page.astro';
+import { projects } from '../data/site';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  kicker: string;
+  heading: string;
+  lede: string;
+  tone: 'teal' | 'ink' | 'sand' | 'paper';
+  stats: { v: string; l: string }[];
+  specs: [string, string][];
+  links?: { href: string; label: string }[];
+}
+const { slug, title, description, kicker, heading, lede, tone, stats, specs, links = [] } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const i = projects.findIndex((p) => p.slug === slug);
+const next = projects[(i + 1) % projects.length];
+---
+<Page title={title} description={description} nav="work">
+  <section class={`${tone} p-hero`} aria-labelledby="p-title">
+    <div class="wrap">
+      <p class="k">{kicker}</p>
+      <h1 id="p-title">{heading}</h1>
+      <p class="lede">{lede}</p>
+      {links.length > 0 && <div class="btns">{links.map((l, n) => <a class={`btn ${n === 0 ? 'hot' : 'line'}`} href={l.href}>{l.label}</a>)}</div>}
+      <div class="stats" style={`--n:${stats.length}`}>
+        {stats.map((s) => <div><b>{s.v}</b><span>{s.l}</span></div>)}
+      </div>
+    </div>
+  </section>
+  <slot />
+  <section class="band" aria-labelledby="specs-title">
+    <div class="wrap">
+      <h2 class="h2" id="specs-title">Spec sheet.</h2>
+      <dl class="specs">{specs.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+    </div>
+  </section>
+  <section class="band sand">
+    <div class="wrap next">
+      <div><p class="eyebrow">Next project</p><a class="big" href={`${base}work/${next.slug}/`}>{next.name} →</a></div>
+      <div class="btns"><a class="btn solid" href={`${base}#contact`}>Talk to me</a><a class="btn line" href={`${base}#work`}>All work</a></div>
+    </div>
+  </section>
+</Page>

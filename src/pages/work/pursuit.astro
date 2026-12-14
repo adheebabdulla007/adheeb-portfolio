@@ -1,0 +1,98 @@
+---
+import Project from '../../layouts/Project.astro';
+const repo = 'https://github.com/adheebabdulla007/pursuit';
+---
+<Project
+  slug="pursuit"
+  title="Pursuit"
+  description="Pursuit: an open-source multi-tenant job board on ASP.NET Core 10, React 19, SQL Server, Redis, RabbitMQ and Azure Blob Storage, with tenant isolation, rotating refresh tokens and a transactional outbox."
+  kicker="Independent project · Open source · Runs locally"
+  heading="Pursuit."
+  lede="A multi-tenant job board. Employers post jobs and review applications, candidates search and apply with a résumé, and administrators manage accounts. I built it to practise the parts real SaaS gets wrong."
+  tone="ink"
+  stats={[{ v: '.NET 10', l: 'ASP.NET Core API' }, { v: 'React 19', l: 'TypeScript client' }, { v: '3', l: 'browser engines in E2E tests' }, { v: '0', l: 'cross-tenant reads allowed' }]}
+  links={[{ href: repo, label: 'Source on GitHub' }, { href: `${repo}/blob/main/docs/architecture.md`, label: 'Architecture notes' }]}
+  specs={[
+    ['Type', 'Independent, open-source portfolio project. Runs locally with Docker Compose; not deployed yet.'],
+    ['Architecture', 'Clean Architecture modular monolith: Domain ← Application ← Infrastructure ← API'],
+    ['Backend', 'ASP.NET Core 10, EF Core, SQL Server, Redis, RabbitMQ, Azure Blob Storage (Azurite locally)'],
+    ['Front end', 'React 19, TypeScript, Vite'],
+    ['Testing', 'xUnit, Testcontainers on real SQL Server, component tests, Playwright in Chromium, Firefox and WebKit'],
+    ['CI', 'GitHub Actions'],
+    ['Known limits', 'Email delivery is at least once, and failed sends are not replayed. /health doesn’t check dependencies. Only login is rate limited.'],
+  ]}
+>
+  <section class="band" aria-labelledby="q1">
+    <div class="wrap feature">
+      <div class="rv">
+        <p class="eyebrow">Isolation</p>
+        <h2 id="q1">One company never sees another's applicants.</h2>
+        <p>EF Core query filters scope every query to the caller's company, and service-level ownership checks back them up. The tests run against a real SQL Server in a container, not a mock.</p>
+      </div>
+      <div class="card rv">
+        <div class="flow" aria-label="Tenant isolation">
+          <div class="row"><div class="node"><b>Candidate applies</b><small>to Company A's job</small></div><span class="arr" aria-hidden="true">→</span><div class="node hot"><b>API</b><small>query filter + ownership check</small></div></div>
+          <div class="row"><div class="node ok"><b>Company A</b><small>sees the application</small></div><span class="arr" aria-hidden="true">·</span><div class="node"><b>Company B</b><small>sees nothing</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band ink" aria-labelledby="q2">
+    <div class="wrap feature flip">
+      <div class="rv">
+        <p class="eyebrow">Sessions and requests</p>
+        <h2 id="q2">Stolen tokens stop working.</h2>
+        <ul class="dots">
+          <li>JWTs in HttpOnly cookies</li>
+          <li>Rotating refresh tokens with reuse detection: replaying an old token revokes the session</li>
+          <li>Sessions revoked when an account is deactivated</li>
+          <li>CSRF tokens with origin checks, and login throttling</li>
+        </ul>
+      </div>
+      <div class="card rv">
+        <div class="flow" aria-label="Refresh token rotation">
+          <div class="row three"><div class="node"><b>Token 1</b><small>used once</small></div><div class="node"><b>Token 2</b><small>issued</small></div><div class="node hot"><b>Token 1 again</b><small>reuse detected</small></div></div>
+          <div class="row"><div class="node"><b>Attacker replay</b></div><span class="arr" aria-hidden="true">→</span><div class="node ok"><b>Session revoked</b></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="q3">
+    <div class="wrap feature">
+      <div class="rv">
+        <p class="eyebrow">Reliable messaging</p>
+        <h2 id="q3">The application and its event are saved together.</h2>
+        <p>Saving an application and announcing it used to be two separate writes. Now the event goes into an outbox table in the same SQL transaction. A publisher sends it to RabbitMQ with publisher confirms, and a consumer handles email, tracking each delivery.</p>
+      </div>
+      <div class="card rv">
+        <div class="flow" aria-label="Transactional outbox">
+          <div class="row"><div class="node"><b>React client</b></div><span class="arr" aria-hidden="true">→</span><div class="node hot"><b>ASP.NET Core API</b></div></div>
+          <div class="row"><div class="node"><b>SQL Server</b><small>application + event, one transaction</small></div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Outbox publisher</b><small>publisher confirms</small></div></div>
+          <div class="row"><div class="node"><b>RabbitMQ</b></div><span class="arr" aria-hidden="true">→</span><div class="node ok"><b>Email consumer</b><small>tracked delivery</small></div></div>
+          <div class="row"><div class="node"><b>Redis</b><small>cache</small></div><span class="arr" aria-hidden="true">·</span><div class="node"><b>Blob Storage</b><small>résumés</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band sand" aria-labelledby="q4">
+    <div class="wrap feature flip">
+      <div class="rv">
+        <p class="eyebrow">Operations and tests</p>
+        <h2 id="q4">Fails loudly, before users notice.</h2>
+        <ul class="dots">
+          <li>Migrations run as a separate job, not on app startup</li>
+          <li>Production configuration is validated at startup</li>
+          <li>Integration tests against real containers</li>
+          <li>Cross-browser end-to-end tests in Chromium, Firefox and WebKit</li>
+        </ul>
+      </div>
+      <div class="card rv" style="background:var(--paper)">
+        <p class="eyebrow">Why three browsers</p>
+        <p style="font-size:1.2rem">The browser tests caught an auth-cookie defect that the unit and integration tests had missed.</p>
+      </div>
+    </div>
+  </section>
+</Project>

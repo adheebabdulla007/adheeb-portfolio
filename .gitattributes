@@ -1,8 +1,5 @@
-* text=auto
-*.html text eol=lf
-*.css text eol=lf
-*.js text eol=lf
-*.mjs text eol=lf
-*.yml text eol=lf
-*.webp binary
+* text=auto eol=lf
 *.pdf binary
+*.jpeg binary
+*.webp binary
+*.png binary

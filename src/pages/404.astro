@@ -1,0 +1,11 @@
+---
+import Page from '../layouts/Page.astro';
+const base = import.meta.env.BASE_URL;
+---
+<Page title="Not found">
+  <section class="band"><div class="wrap center">
+    <h1 class="h2">This page isn't here.</h1>
+    <p class="lede">The link may be old.</p>
+    <div class="btns" style="justify-content:center;margin-top:2rem"><a class="btn solid" href={base}>Go home</a></div>
+  </div></section>
+</Page>

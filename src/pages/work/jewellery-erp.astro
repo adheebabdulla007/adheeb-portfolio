@@ -1,0 +1,105 @@
+---
+import Project from '../../layouts/Project.astro';
+
+const masters = [
+  'Cart Tag', 'Cart Item', 'Location Master', 'Template', 'Cash Master', 'Exchange Rate Master', 'Company Profile',
+  'Payout Master', 'Price Level', 'Incentive Slab', 'Incentive Program', 'Chart of Inventory', 'Weight Machine Config', 'Employee Shift',
+];
+---
+<Project
+  slug="jewellery-erp"
+  title="Jewellery ERP"
+  description="Product engineering on an enterprise jewellery retail ERP used by 500+ clients: features, production defect fixes, on-demand loading for 14 master-data modules, and client discovery."
+  kicker="Logiology Solutions · Oct 2025 – Aug 2026 · Software Developer"
+  heading="Jewellery ERP."
+  lede="An enterprise ERP for jewellery retail, wholesale and manufacturing, running in 1,000+ showrooms. I built features, fixed what broke in production and made it start faster."
+  tone="paper"
+  stats={[{ v: '500+', l: 'retail clients' }, { v: '1,000+', l: 'active showrooms' }, { v: '14', l: 'modules moved to on-demand loading' }, { v: 'Dec 25', l: 'on site with clients' }]}
+  specs={[
+    ['Role', 'Software Developer'],
+    ['Product', 'Enterprise jewellery retail ERP, desktop'],
+    ['Period', '7 October 2025 to 31 August 2026'],
+    ['Built with', 'C#, .NET Framework, WPF, WCF, SQL Server, T-SQL, Entity Framework, LINQ'],
+    ['Areas', 'Sales, purchase, schemes, inventory, reports, printing, imports, permissions, production support'],
+    ['Recognition', 'Best Developer of the Month, May 2026'],
+  ]}
+>
+  <section class="band sand" aria-labelledby="e1">
+    <div class="wrap">
+      <div class="rv" style="max-width:44rem">
+        <p class="eyebrow">Production fixes</p>
+        <h2 class="h2" id="e1">Bugs that cost shops money.</h2>
+        <p class="lede">These are three of the defects I traced to their cause. Each one broke a daily task at the counter or in the back office.</p>
+      </div>
+      <div class="cases">
+        <article class="rv">
+          <span class="sym">Sales Invoice</span>
+          <h3>"Insufficient stock", when the stock was there</h3>
+          <p>The invoice refused a sale even though the stock report showed the required weight. I traced the stock check against the report's logic and fixed the validation.</p>
+        </article>
+        <article class="rv">
+          <span class="sym">Stock report</span>
+          <h3>A 0.001 g difference</h3>
+          <p>The weight on screen and in the Excel export didn't match. Manual verification surfaced a 0.001 variation, and I corrected the discrepancy between the two outputs.</p>
+        </article>
+        <article class="rv">
+          <span class="sym">Sales Summary · Item-wise report</span>
+          <h3>Stuck at 20%</h3>
+          <p>One report loaded to about 20% and logged the user out. Another stopped at 20% and returned nothing. I fixed the retrieval in both.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="e2">
+    <div class="wrap feature">
+      <div class="rv">
+        <p class="eyebrow">Performance</p>
+        <h2 id="e2">Load it when it's needed.</h2>
+        <p>At startup the application loaded and held master data it might never use. Across 14 master-data modules, I changed it to pass the identifier to a database function and fetch the record only on demand. Startup did less work and felt faster.</p>
+      </div>
+      <ul class="masters rv" aria-label="Master-data modules moved to on-demand loading">
+        {masters.map((m) => <li>{m}<span aria-hidden="true">on demand</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band teal" aria-labelledby="e3">
+    <div class="wrap feature flip">
+      <div class="rv">
+        <p class="eyebrow">Features</p>
+        <h2 id="e3">Business rules, written into the product.</h2>
+        <ul class="dots">
+          <li>Reverse calculation in Sales Order for profit and service charges with fixed-item barcodes and adjusted totals</li>
+          <li>Scheme payment rate calculated automatically: total receipt amount ÷ weight</li>
+          <li>Barcode colour, gender and vendor design code in Purchase Invoice and Purchase Return</li>
+          <li>Invoice template subtotals that work under VAT as well as GST</li>
+          <li>Separate purity presentation on sales invoice prints</li>
+          <li>Excel import for tax calculation types and design-style percentages</li>
+          <li>Unit blocking once a unit is in use, and export permissions by role</li>
+        </ul>
+      </div>
+      <div class="card rv">
+        <div class="flow" aria-label="Scheme payment rate example">
+          <div class="row three"><div class="node"><b>Receipt</b><small>total amount</small></div><div class="node"><b>÷ Weight</b><small>grams</small></div><div class="node hot"><b>= Rate</b><small>set automatically</small></div></div>
+        </div>
+        <p style="margin-top:1rem;font-size:.95rem;color:var(--on-teal-muted)">Customer savings schemes are central to jewellery retail. A wrong rate means a wrong gold balance for the customer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="e4">
+    <div class="wrap feature">
+      <div class="rv">
+        <p class="eyebrow">With clients</p>
+        <h2 id="e4">On the shop floor.</h2>
+        <p>From December 2025 I joined on-site engagements with jewellery businesses. I watched how their sales, purchase, stock, schemes and accounts actually ran, judged what the product could support, and turned it into requirements the team could build.</p>
+      </div>
+      <div class="rv">
+        <p class="eyebrow">Production support</p>
+        <h2>Live data, handled carefully.</h2>
+        <p>I investigated stock, cash, bank, party balance and voucher issues at the database level, and deployed live SQL Server fixes when the data itself needed correcting.</p>
+      </div>
+    </div>
+  </section>
+</Project>
