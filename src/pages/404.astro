@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Page not found">
+  <section class="hero">
+    <div class="wrap">
+      <p class="label">404</p>
+      <h1 style="font-size:var(--step-4);margin-block:1rem">This page isn't here.</h1>
+      <p class="hero-lead">The link may be old. Everything is on the home page.</p>
+      <div class="actions"><a class="btn btn-primary" href={base}>Go to the home page</a></div>
+    </div>
+  </section>
+</Base>

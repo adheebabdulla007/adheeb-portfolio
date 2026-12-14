@@ -1,0 +1,100 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { profile } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: 'home' | 'work' | 'about' | 'contact';
+}
+
+const { title, description = profile.description, current } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const pageTitle = title ? `${title} · ${profile.shortName}` : `${profile.shortName} · ${profile.role}, Dubai`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(`${base}og.png`, Astro.site);
+const home = base;
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.role,
+  email: `mailto:${profile.email}`,
+  telephone: profile.phoneHref.replace('tel:', ''),
+  address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
+  url: new URL(base, Astro.site).toString(),
+  sameAs: [profile.linkedin, profile.github],
+  knowsAbout: ['C#', '.NET', 'ASP.NET Core', 'SQL Server', 'ERP', 'Data migration'],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#0f1b2a" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={home} aria-label={`${profile.shortName}, home`}>
+          <span class="brand-mark" aria-hidden="true">AA</span>
+          <span class="brand-name">Adheeb Abdulla</span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href={`${home}#work`} aria-current={current === 'work' ? 'page' : undefined}>Work</a></li>
+            <li><a href={`${home}#about`}>About</a></li>
+            <li><a href={`${home}#contact`}>Contact</a></li>
+            <li><a class="nav-cv" href={`${base}${profile.cv}`}>CV <span aria-hidden="true">↓</span></a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>{profile.name} · {profile.role} · Dubai</p>
+        <p>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <span aria-hidden="true"> · </span>
+          <a href={profile.phoneHref}>{profile.phoneDisplay}</a>
+        </p>
+      </div>
+    </footer>
+    <script>
+      // Gentle reveal on scroll. Content is fully visible without JS or with reduced motion.
+      const items = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -8% 0px' });
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('is-in'));
+      }
+    </script>
+  </body>
+</html>

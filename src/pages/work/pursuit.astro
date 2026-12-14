@@ -1,0 +1,80 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { profile } from '../../data/profile';
+
+const sections = [
+  { id: 'what', title: 'What it is' },
+  { id: 'architecture', title: 'Architecture' },
+  { id: 'security', title: 'Security' },
+  { id: 'testing', title: 'Testing' },
+  { id: 'next', title: 'Status and next' },
+];
+const commit = 'https://github.com/adheebabdulla007/pursuit/blob/5a6c4139adac69606f55811e3430d034b4234c73';
+---
+<CaseStudy
+  title="Pursuit, multi-tenant hiring SaaS"
+  description="Case study: Pursuit, an open-source multi-tenant hiring platform on ASP.NET Core (.NET 10), EF Core, SQL Server and React, with tenant isolation and token rotation tested against real infrastructure."
+  label="Case study · Independent · Open source"
+  heading="Pursuit: a hiring platform built like a production system."
+  lead="Companies post roles, candidates apply with a résumé, and each company only ever sees its own applications. I'm building it to practise the parts that matter in real SaaS: isolation, auth and failure handling."
+  stats={[
+    { value: '.NET 10', label: 'ASP.NET Core API' },
+    { value: '3', label: 'browser engines in E2E tests' },
+    { value: '8 → 1', label: 'concurrent refreshes, one success' },
+  ]}
+  sections={sections}
+>
+  <article class="cs-block" id="what">
+    <p class="label">What it is</p>
+    <h2>Employer and candidate workflows, one tenant per company</h2>
+    <p>Employers post jobs. Candidates search, then apply with a résumé. The owning company receives the application, and no other company can see it.</p>
+    <div class="actions" style="margin-top:1.25rem">
+      <a class="btn btn-primary" href={profile.pursuitRepo}>Source on GitHub <span aria-hidden="true">↗</span></a>
+      <a class="btn" href={`${commit}/docs/demo-guide.md`}>Run it locally <span aria-hidden="true">↗</span></a>
+    </div>
+  </article>
+
+  <article class="cs-block" id="architecture">
+    <p class="label">Architecture</p>
+    <h2>What happens when a candidate clicks Apply</h2>
+    <figure class="diagram">
+      <div class="flow" aria-hidden="true">
+        <div class="flow-row"><div class="node">React + TypeScript<small>résumé + job</small></div><span class="arrow">→</span><div class="node accent">ASP.NET Core API<small>Clean Architecture · FluentValidation</small></div></div>
+        <div class="steps"><div class="node">SQL Server<small>application record</small></div><div class="node">Azure Blob<small>résumé, SAS links</small></div><div class="node">Redis<small>job search cache</small></div><div class="node">RabbitMQ<small>notifications</small></div></div>
+      </div>
+      <figcaption>The API saves the résumé to private blob storage, writes the application to SQL Server and publishes an event to RabbitMQ.</figcaption>
+    </figure>
+    <ul class="bullets">
+      <li>Redis cache-aside for job search, falling back to SQL Server if Redis is down.</li>
+      <li>RabbitMQ notifications with back-off reconnect, tested against container outages.</li>
+      <li>Résumés in private Azure Blob Storage, served through time-limited SAS links.</li>
+      <li>Docker Compose for local setup, GitHub Actions for CI.</li>
+    </ul>
+  </article>
+
+  <article class="cs-block" id="security">
+    <p class="label">Security</p>
+    <h2>Isolation and auth, enforced in code</h2>
+    <ul class="bullets">
+      <li><strong>Tenant isolation.</strong> EF Core global query filters scope every query to the caller's company. A test confirms Company A sees its application and Company B sees zero records.</li>
+      <li><strong>Authentication.</strong> JWT cookie authentication.</li>
+      <li><strong>Refresh-token rotation.</strong> Tokens are stored hashed. Rotation runs in a transaction with a lock, so eight concurrent refreshes with the same token produce exactly one success. Replaying a rotated token revokes the whole session chain.</li>
+    </ul>
+    <p style="margin-top:1rem"><a href={`${commit}/tests/Pursuit.IntegrationTests/TenantIsolation/ApplicationTenantIsolationTests.cs`}>Read the tenant isolation test ↗</a> · <a href={`${commit}/tests/Pursuit.IntegrationTests/Auth/AuthRefreshTokenTests.cs`}>Read the token rotation test ↗</a></p>
+  </article>
+
+  <article class="cs-block" id="testing">
+    <p class="label">Testing</p>
+    <h2>Tests against real infrastructure, not mocks</h2>
+    <p>Integration tests use Testcontainers to run against a real SQL Server. Playwright end-to-end tests run in Chromium, Firefox and WebKit.</p>
+    <p class="callout">The browser tests caught an auth-cookie defect that unit and integration tests both missed.</p>
+  </article>
+
+  <article class="cs-block" id="next">
+    <p class="label">Status and next</p>
+    <h2>In active development</h2>
+    <p>Pursuit is not deployed publicly yet. The roadmap lists the known limits openly. The main one: the database write and the message publish are currently separate, so the next step is a transactional outbox. Dependency readiness checks and server-side limits are also planned.</p>
+    <p style="margin-top:1rem"><a href={`${commit}/docs/portfolio-roadmap.md`}>Known limits and roadmap ↗</a> · <a href={`${commit}/docs/architecture.md`}>Architecture notes ↗</a></p>
+    <p style="margin-top:1rem"><strong>Stack:</strong> ASP.NET Core on .NET 10, EF Core, SQL Server, React, TypeScript, Redis, RabbitMQ, Azure Blob Storage, Docker, GitHub Actions, xUnit, Testcontainers, Playwright.</p>
+  </article>
+</CaseStudy>

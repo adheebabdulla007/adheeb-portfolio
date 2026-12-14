@@ -1,0 +1,44 @@
+---
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  label: string;
+  heading: string;
+  lead: string;
+  stats: { value: string; label: string }[];
+  sections: { id: string; title: string }[];
+}
+
+const { title, description, label, heading, lead, stats, sections } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<Base title={title} description={description} current="work">
+  <section class="hero cs-hero" aria-labelledby="cs-title">
+    <div class="wrap">
+      <a class="back" href={`${base}#work`}><span aria-hidden="true">←</span> All work</a>
+      <p class="label" style="margin-top:1.5rem">{label}</p>
+      <h1 id="cs-title">{heading}</h1>
+      <p class="hero-lead">{lead}</p>
+      <dl class="stats">
+        {stats.map((s) => (<div class="stat"><dt class="visually-hidden">{s.label}</dt><dd style="margin:0"><b>{s.value}</b><span>{s.label}</span></dd></div>))}
+      </dl>
+    </div>
+  </section>
+  <section class="cs-body">
+    <div class="wrap cs-grid">
+      <nav class="cs-toc" aria-label="On this page">
+        <p class="label">On this page</p>
+        {sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+      </nav>
+      <div class="cs-content">
+        <slot />
+        <div class="cs-next">
+          <a class="btn btn-primary" href={`${base}#contact`}>Talk to me about a role <span aria-hidden="true">→</span></a>
+          <a class="btn" href={`${base}#work`}>See other work</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,73 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import { migrationStats } from '../../data/profile';
+
+const sections = [
+  { id: 'context', title: 'Context' },
+  { id: 'built', title: 'What I built' },
+  { id: 'hard-part', title: 'The hard part' },
+  { id: 'delivery', title: 'Delivery' },
+  { id: 'result', title: 'Result' },
+];
+---
+<CaseStudy
+  title="GCC ERP migration platform"
+  description="Case study: sole developer of the platform that migrated a 14-location UAE jewellery business onto a new ERP. 130K+ vouchers, 17+ modules, reconciled."
+  label="Case study · Logiology Solutions · 2026"
+  heading="Moving a 14-location jewellery business onto a new ERP, while it kept trading."
+  lead="Logiology's first GCC client needed its records moved from an undocumented legacy database into our jewellery ERP. I was the sole developer of the migration platform that did it."
+  stats={[...migrationStats, { value: '~1,000', label: 'new vouchers a day' }]}
+  sections={sections}
+>
+  <article class="cs-block" id="context">
+    <p class="label">Context</p>
+    <h2>A live business, an unfamiliar database</h2>
+    <p>The client is a jewellery retailer in the UAE with 13 branches and a head office. They were moving onto Logiology's ERP, which runs retail, wholesale, manufacturing and accounting for 500+ clients.</p>
+    <p>The source system had no documentation. Sales, purchases, customer savings schemes, stock and accounts were all linked, so a record that moved on its own was not enough. Every linked figure had to land correctly too.</p>
+  </article>
+
+  <article class="cs-block" id="built">
+    <p class="label">What I built</p>
+    <h2>One application: map, validate, reconcile, recover</h2>
+    <figure class="diagram">
+      <div class="flow" aria-hidden="true">
+        <div class="flow-row"><div class="node">Legacy databases<small>13 branches + head office</small></div><span class="arrow">→</span><div class="node accent">Migration platform<small>C# · .NET · SQL Server</small></div></div>
+        <div class="steps"><div class="node">1 · Map source data</div><div class="node">2 · Validate business rules</div><div class="node">3 · Reconcile records</div><div class="node">4 · Log, roll back, retry</div></div>
+        <div class="flow-row"><div class="node">17+ transaction modules</div><span class="arrow">→</span><div class="node ok">Destination ERP ✓<small>cash · bank · stock</small></div></div>
+      </div>
+      <figcaption>The platform's responsibilities. Company source code and client data are private, so this is a diagram, not a screenshot.</figcaption>
+    </figure>
+    <ul class="bullets">
+      <li><strong>Mapping.</strong> I worked out the legacy schema and mapped it to the ERP schema, then rebuilt the linked workflows so stock, schemes and accounts stayed consistent.</li>
+      <li><strong>Validation.</strong> Business rules were checked before data was written, so bad records were caught early instead of discovered in a report.</li>
+      <li><strong>Failure handling.</strong> Failures were logged with enough detail to fix, and could be retried selectively without re-running everything.</li>
+      <li><strong>Reconciliation.</strong> Totals were compared between source and destination so the business could trust the result.</li>
+      <li><strong>Volume.</strong> A JSON pipeline handled the high-volume transaction data.</li>
+    </ul>
+  </article>
+
+  <article class="cs-block" id="hard-part">
+    <p class="label">The hard part</p>
+    <h2>Records could load. Figures still had to agree.</h2>
+    <p class="callout">Getting rows into the new system was the easy half. Making stock and account balances match the old system was the real job.</p>
+    <p>When totals didn't match, I traced each mismatch back to its cause: sometimes inconsistent source data, sometimes a business calculation that worked differently between the two systems. I then added a validation rule for that case before retrying and reconciling again.</p>
+  </article>
+
+  <article class="cs-block" id="delivery">
+    <p class="label">Delivery</p>
+    <h2>Trading by day. Verified before opening.</h2>
+    <p>The shops kept trading through the migration, adding around 1,000 new vouchers a day across locations. Hyper-V environments ran branch migrations in parallel from nightly backups, including each day's new transactions, so data could be checked before the next business day.</p>
+    <p>I also took part in on-site client discovery, turning the client's business processes into technical requirements.</p>
+  </article>
+
+  <article class="cs-block" id="result">
+    <p class="label">Result</p>
+    <h2>The client went live on the migrated data</h2>
+    <ul class="bullets">
+      <li>130K+ historical vouchers migrated across 14 locations and 17+ transaction modules.</li>
+      <li>The client went live on the current financial year's data (Jan to Aug 2026), with transaction history included.</li>
+      <li>I owned the migration application end to end, from first mapping to live verification, as part of the wider team delivery.</li>
+    </ul>
+    <p style="margin-top:1rem"><strong>Stack:</strong> C#, .NET Framework, SQL Server, T-SQL, Entity Framework, Hyper-V.</p>
+  </article>
+</CaseStudy>

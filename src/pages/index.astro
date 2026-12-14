@@ -1,0 +1,182 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import portrait from '../assets/portrait.jpeg';
+import trophy from '../assets/trophy.webp';
+import { profile, migrationStats, timeline, skills, languages } from '../data/profile';
+
+const base = import.meta.env.BASE_URL;
+const ledger = [
+  { item: 'Historical vouchers', value: '130K+' },
+  { item: 'Locations', value: '14' },
+  { item: 'Transaction modules', value: '17+' },
+  { item: 'Financial year data', value: 'Jan–Aug 2026' },
+];
+---
+<Base>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="status">{profile.status}</p>
+        <h1 id="hero-title">ERP and .NET engineer. <em>I move businesses onto new systems without losing a number.</em></h1>
+        <p class="hero-lead">
+          I'm Adheeb. I was the <strong>sole developer of the ERP migration platform</strong> for a 14-location UAE jewellery
+          business: 130K+ vouchers mapped, validated and reconciled while the shops kept trading. I work in C#, .NET and SQL Server.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href={`${base}work/gcc-erp-migration/`}>Read the migration story <span aria-hidden="true">→</span></a>
+          <a class="btn" href={`${base}${profile.cv}`}>Download CV <span aria-hidden="true">↓</span></a>
+          <a class="btn" href={profile.whatsapp}>WhatsApp <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="hero-side">
+        <figure class="portrait">
+          <Image src={portrait} alt="Portrait of Adheeb Abdulla" widths={[360, 560, 800]} sizes="(max-width: 56rem) 90vw, 28rem" loading="eager" fetchpriority="high" />
+          <figcaption>Dubai, UAE</figcaption>
+        </figure>
+        <table class="ledger">
+          <caption class="visually-hidden">GCC ERP migration, at a glance</caption>
+          <thead><tr class="ledger-head"><th scope="col">Migrated</th><th scope="col">Count</th><th scope="col"><span class="visually-hidden">Status</span></th></tr></thead>
+          <tbody>
+            {ledger.map((row, i) => (
+              <tr class="ledger-row" style={`--i:${i}`}><th scope="row">{row.item}</th><td class="num">{row.value}</td><td class="tick">✓<span class="visually-hidden"> reconciled</span></td></tr>
+            ))}
+          </tbody>
+          <tfoot><tr class="ledger-foot"><td colspan="3">Reconciled · client live ✓</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-ink" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="label">Selected work</p>
+        <h2 id="work-title">Business software where the figures have to agree.</h2>
+        <p>Two deep case studies, plus the ERP product work behind them.</p>
+      </div>
+
+      <div class="work-list">
+        <article class="work" data-reveal aria-labelledby="w1">
+          <div>
+            <p class="label">01 · UAE client · Sole developer</p>
+            <h3 id="w1">GCC ERP migration platform</h3>
+            <p>Logiology's first GCC client: a jewellery business with 14 locations moving from an undocumented legacy database onto our ERP.</p>
+            <ul class="points">
+              <li>Mapped the legacy schema to the ERP, across stock, schemes and accounts</li>
+              <li>Validation, failure logging, selective retry and reconciliation</li>
+              <li>Client went live on the migrated data, history included</li>
+            </ul>
+            <ul class="tags" aria-label="Stack"><li>C#</li><li>.NET</li><li>SQL Server</li><li>Hyper-V</li></ul>
+            <a class="btn btn-primary" href={`${base}work/gcc-erp-migration/`}>Read the case study <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="work-visual" aria-hidden="true">
+            <div class="flow">
+              <div class="flow-row"><div class="node">Legacy database<small>14 locations</small></div><span class="arrow">→</span><div class="node accent">Migration platform<small>built by me</small></div></div>
+              <div class="steps"><div class="node">Map</div><div class="node">Validate</div><div class="node">Reconcile</div><div class="node">Retry</div></div>
+              <div class="flow-row"><div class="node">Stock · schemes · accounts</div><span class="arrow">→</span><div class="node ok">ERP, live ✓</div></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="work" data-reveal aria-labelledby="w2">
+          <div>
+            <p class="label">02 · Open source · In active development</p>
+            <h3 id="w2">Pursuit, multi-tenant hiring SaaS</h3>
+            <p>An ASP.NET Core and React platform where companies post roles and candidates apply. Built to production habits, with tests that hit real infrastructure.</p>
+            <ul class="points">
+              <li>Tenant isolation with EF Core query filters, tested on real SQL Server</li>
+              <li>Refresh-token rotation with reuse detection</li>
+              <li>Redis cache, RabbitMQ events, CI on GitHub Actions</li>
+            </ul>
+            <ul class="tags" aria-label="Stack"><li>.NET 10</li><li>EF Core</li><li>React</li><li>TypeScript</li><li>Docker</li></ul>
+            <div class="actions">
+              <a class="btn btn-primary" href={`${base}work/pursuit/`}>Read the case study <span aria-hidden="true">→</span></a>
+              <a class="btn" href={profile.pursuitRepo}>Source on GitHub <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="work-visual" aria-hidden="true">
+            <div class="flow">
+              <div class="flow-row"><div class="node">React<small>candidate applies</small></div><span class="arrow">→</span><div class="node accent">ASP.NET Core API<small>identity · tenant rules</small></div></div>
+              <div class="steps"><div class="node">SQL Server</div><div class="node">Blob storage</div><div class="node">Redis</div><div class="node">RabbitMQ</div></div>
+              <div class="flow-row"><div class="node">Company B<small>0 records visible</small></div><span class="arrow">·</span><div class="node ok">Company A<small>owns the application ✓</small></div></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="work work-small" data-reveal aria-labelledby="w3">
+          <div>
+            <p class="label">03 · Product engineering · Logiology</p>
+            <h3 id="w3">Jewellery ERP used by 500+ clients and 1,000+ showrooms</h3>
+            <ul class="points">
+              <li>Cut startup load across 14 master-data modules by switching eager loading to on-demand retrieval</li>
+              <li>Traced stock and calculation defects to their root cause in SQL, such as a false "insufficient stock" rejection</li>
+              <li>Joined on-site client discovery and turned business processes into technical requirements</li>
+            </ul>
+            <ul class="tags" aria-label="Stack"><li>C#</li><li>.NET Framework</li><li>WPF</li><li>WCF</li><li>Entity Framework</li><li>SQL Server</li></ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="label">About</p>
+        <h2 id="about-title">From Kerala to Dubai, building software businesses run on.</h2>
+        <p>I like the unglamorous parts: legacy data, business rules and the reconciliation report that has to match to the last fils.</p>
+      </div>
+      <div class="about-grid">
+        <ol class="timeline" data-reveal>
+          {timeline.map((t) => (
+            <li>
+              <p class="when">{t.when}</p>
+              <h3>{t.title}</h3>
+              <p class="where">{t.where}</p>
+              <p>{t.detail}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="side-stack" data-reveal>
+          <div class="panel award">
+            <Image src={trophy} alt="Best Developer of the Month trophy" width={176} />
+            <div>
+              <h3>Best Developer of the Month</h3>
+              <p>Company-wide award at Logiology, May 2026, seven months after joining.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Skills</h3>
+            {skills.map((s) => (
+              <div class="skill-group">
+                <h4>{s.group}</h4>
+                <ul class="chips">{s.items.map((i) => <li>{i}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+          <div class="panel">
+            <h3>Languages</h3>
+            <dl class="lang">{languages.map((l) => (<><dt>{l.name}</dt><dd>{l.level}</dd></>))}</dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-ink contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <p class="label">Contact</p>
+      <h2 id="contact-title" data-reveal>Hiring in the UAE? Let's talk this week.</h2>
+      <p class="contact-note">{profile.location} · {profile.visa} · Available to join immediately. Open to software engineering, .NET backend and ERP roles.</p>
+      <div class="contact-grid">
+        <a href={profile.phoneHref}><span>Call</span><strong>{profile.phoneDisplay}</strong></a>
+        <a href={profile.whatsapp}><span>WhatsApp</span><strong>Message me</strong></a>
+        <a href={`mailto:${profile.email}`}><span>Email</span><strong>{profile.email}</strong></a>
+        <a href={profile.linkedin}><span>LinkedIn</span><strong>adheeb-abdullavp</strong></a>
+        <a href={profile.github}><span>GitHub</span><strong>adheebabdulla007</strong></a>
+        <a href={`${base}${profile.cv}`}><span>CV</span><strong>Download PDF</strong></a>
+      </div>
+    </div>
+  </section>
+</Base>
