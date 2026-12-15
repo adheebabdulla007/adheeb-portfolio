@@ -54,7 +54,7 @@ const credits = home ? '#credits' : `${base}#credits`;
     </div>
   </header>
 
-  <main id="main"><slot /></main>
+  <main id="main" tabindex="-1"><slot /></main>
 
   {home && (
     <nav class="scrub" aria-label="Chapters">
@@ -105,7 +105,21 @@ const credits = home ? '#credits' : `${base}#credits`;
     const seq = document.querySelector<HTMLElement>('[data-seq]');
     const RUNTIME = 32 * 60 + 18; // seconds of "film"
     const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
-    if (seq && motion) seq.classList.add('seq-on');
+    // Pin the scene only when it fits the screen; otherwise show it complete, in the flow.
+    const fit = () => {
+      if (!seq || !motion) return;
+      seq.classList.add('seq-on');
+      const stage = seq.querySelector<HTMLElement>('.seq-stage')!;
+      if (stage.scrollHeight > innerHeight + 1) {
+        seq.classList.remove('seq-on', 'playing');
+        seq.querySelectorAll('.steps li').forEach((li) => li.classList.remove('cur', 'done'));
+        seq.dataset.step = '5';
+        const v = seq.querySelector('[data-v]'), l = seq.querySelector('[data-l]'), m = seq.querySelector('[data-m]');
+        if (v) v.textContent = '130K+'; if (l) l.textContent = '14'; if (m) m.textContent = '17+';
+      }
+    };
+    fit();
+    addEventListener('resize', () => { fit(); onScroll(); });
     const vouchers = seq?.querySelector<HTMLElement>('[data-v]');
     const locs = seq?.querySelector<HTMLElement>('[data-l]');
     const mods = seq?.querySelector<HTMLElement>('[data-m]');
@@ -141,8 +155,25 @@ const credits = home ? '#credits' : `${base}#credits`;
     };
     const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
     addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onScroll);
     frame();
+
+    // Smooth scrolling only for in-page link clicks, so keyboard focus jumps stay instant.
+    if (motion) document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+      const t = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (!t) return;
+      e.preventDefault();
+      history.pushState(null, '', a.hash);
+      t.scrollIntoView({ behavior: 'smooth' });
+      if (a.hash === '#main') (t as HTMLElement).focus?.();
+    });
+
+    // A deep link (#build) must land on its chapter even after web fonts change the layout.
+    if (location.hash.length > 1) {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) document.fonts.ready.then(() => requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' as ScrollBehavior })));
+    }
 
     // Current chapter in the scrubber
     const links = new Map<string, HTMLElement>();

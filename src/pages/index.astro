@@ -160,11 +160,11 @@ const buildSteps = [
       <h2 id="h-build" class="rv d1">{ch.build.title}</h2>
       <div class="lt rv d2"><b>{ch.build.place}, from an empty project</b><span>{ch.build.when}</span></div>
     </div>
+    <div class="wrap seq-lead"><p class="sub rv">I didn’t start with the whole migration. I made one thing work, then the next.</p></div>
     <div class="seq" data-seq data-step="5">
       <div class="seq-stage">
         <div class="wrap seq-grid">
           <div>
-            <p class="sub" style="margin-bottom:1.5rem">I didn’t start with the whole migration. I made one thing work, then the next.</p>
             <ol class="steps">
               {buildSteps.map((s) => <li><div><b>{s.b}</b><small>{s.s}</small></div></li>)}
             </ol>
