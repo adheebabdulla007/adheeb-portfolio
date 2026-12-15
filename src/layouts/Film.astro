@@ -110,7 +110,10 @@ const credits = home ? '#credits' : `${base}#credits`;
       if (!seq || !motion) return;
       seq.classList.add('seq-on');
       const stage = seq.querySelector<HTMLElement>('.seq-stage')!;
-      if (stage.scrollHeight > innerHeight + 1) {
+      const grid = seq.querySelector<HTMLElement>('.seq-grid')!;
+      const cs = getComputedStyle(stage);
+      const need = grid.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      if (need > innerHeight) {
         seq.classList.remove('seq-on', 'playing');
         seq.querySelectorAll('.steps li').forEach((li) => li.classList.remove('cur', 'done'));
         seq.dataset.step = '5';
@@ -119,6 +122,7 @@ const credits = home ? '#credits' : `${base}#credits`;
       }
     };
     fit();
+    document.fonts?.ready.then(() => { fit(); onScroll(); });
     addEventListener('resize', () => { fit(); onScroll(); });
     const vouchers = seq?.querySelector<HTMLElement>('[data-v]');
     const locs = seq?.querySelector<HTMLElement>('[data-l]');
@@ -132,6 +136,7 @@ const credits = home ? '#credits' : `${base}#credits`;
     let queued = false;
     const frame = () => {
       queued = false;
+      if (motion) sweep();
       const max = document.documentElement.scrollHeight - innerHeight;
       const p = max > 0 ? Math.min(1, scrollY / max) : 0;
       if (bar) bar.style.transform = `scaleX(${p})`;
@@ -148,11 +153,13 @@ const credits = home ? '#credits' : `${base}#credits`;
         seq.classList.toggle('playing', r.top < innerHeight && r.bottom > 0);
         // Numbers only grow once real client data arrives (step 4 of 6).
         const data = Math.max(0, Math.min(1, (q - 0.45) / 0.5));
-        if (vouchers) vouchers.textContent = data >= 1 ? '130K+' : fmt(Math.round(130000 * data));
+        if (vouchers) vouchers.textContent = data >= 1 ? '130K+' : data === 0 ? '0' : `${Math.max(1, Math.round(130 * data))}K`;
         if (locs) locs.textContent = String(Math.round(14 * data));
         if (mods) mods.textContent = data >= 1 ? '17+' : String(Math.round(17 * Math.min(1, q * 1.3)));
       }
     };
+    const pending = () => document.querySelectorAll<HTMLElement>('.rv:not(.in)');
+    const sweep = () => { for (const el of pending()) if (el.getBoundingClientRect().top < innerHeight * 0.9) el.classList.add('in'); };
     const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
     addEventListener('scroll', onScroll, { passive: true });
     frame();

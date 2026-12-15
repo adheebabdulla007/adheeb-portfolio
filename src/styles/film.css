@@ -104,13 +104,13 @@ p { margin: 0 0 1em; }
 
 /* ---------- Title (h1) ---------- */
 .title { min-height: 100svh; display: grid; align-content: center; padding: 7rem var(--pad) 8rem; position: relative; }
-.title h1 { font-size: clamp(3.4rem, 21vw, 14rem); line-height: 0.84; letter-spacing: -0.02em; font-weight: 700; }
+.title h1 { font-size: clamp(3rem, min(21vw, 27svh), 14rem); line-height: 0.84; letter-spacing: -0.02em; font-weight: 700; }
 .title h1 span { display: block; }
 .title h1 span + span { color: transparent; -webkit-text-stroke: 1px var(--white); }
 @supports not (-webkit-text-stroke: 1px white) { .title h1 span + span { color: var(--white); } }
 .title .role { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; align-items: baseline; }
 .title .role b { font: 500 clamp(1.25rem, 2.5vw, 2rem)/1.1 var(--title); text-transform: uppercase; letter-spacing: 0.02em; }
-.title .cue { position: absolute; bottom: 6.5rem; left: var(--pad); color: var(--dim); font: 500 0.75rem/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; }
+.title .cue { margin-top: clamp(2.5rem, 8vh, 5rem); color: var(--dim); font: 500 0.75rem/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; }
 .title .cue::after { content: ''; display: block; width: 1px; height: 2.5rem; background: linear-gradient(var(--gold), transparent); margin-top: 0.8rem; }
 
 /* ---------- Chapter title card ---------- */
@@ -204,9 +204,9 @@ p { margin: 0 0 1em; }
 .seq.seq-on .seq-stage { position: sticky; top: 0; min-height: 100svh; display: grid; align-content: center; padding: 5rem 0 6rem; }
 .seq-grid { display: grid; gap: clamp(1.5rem, 4vw, 3rem); grid-template-columns: 1fr; align-items: center; }
 @media (min-width: 60rem) { .seq-grid { grid-template-columns: 4fr 7fr; } }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; counter-reset: s; }
-.steps li { counter-increment: s; display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.5rem; padding: 0.55rem 0; border-top: 1px solid var(--line); color: var(--white); }
-.steps li::before { content: '0' counter(s); font: 500 0.75rem/1.9 var(--mono); color: var(--gold); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.steps li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.5rem; padding: 0.55rem 0; border-top: 1px solid var(--line); color: var(--white); }
+.steps li::before { content: attr(data-n); font: 500 0.75rem/1.9 var(--mono); color: var(--gold); }
 .steps b { display: block; font: 600 1.05rem/1.3 var(--body); }
 .steps small { display: block; color: var(--dim); font-size: 0.9rem; line-height: 1.45; }
 .seq-on .steps li { color: var(--dim); transition: color 0.5s; }
@@ -264,7 +264,8 @@ p { margin: 0 0 1em; }
 
 /* Pursuit tiles */
 .tiles { display: grid; gap: 1rem; grid-template-columns: 1fr; }
-@media (min-width: 48rem) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 64rem) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 40rem) and (max-width: 64rem) { .tiles { grid-template-columns: 1fr 1fr; } .tiles .tile:last-child { grid-column: 1 / -1; } }
 .tile { background: var(--screen); border: 1px solid var(--line); padding: 1.5rem; display: grid; gap: 1rem; align-content: start; }
 .tile h3 { font-size: 1.45rem; }
 .tile p { margin: 0; color: var(--dim); font-size: 0.95rem; }
@@ -357,3 +358,27 @@ p { margin: 0 0 1em; }
   .seq-on .steps li { padding: 0.35rem 0; }
 }
 main:focus { outline: none; }
+
+.gates i { font-style: normal; }
+.gates .short { display: none; }
+@media (max-width: 30rem) {
+  .gates .long { display: none; }
+  .gates .short { display: inline; }
+  .seq-figs .fig span { font-size: 0.625rem; overflow-wrap: normal; }
+}
+.contact a.mail { font-size: clamp(1.3rem, 6.6vw, 3.25rem); overflow-wrap: normal; }
+/* Short screens (landscape phones): slimmer top bar and chapter bar. */
+@media (max-height: 500px) {
+  .hud { padding-top: max(0.4rem, env(safe-area-inset-top)); padding-bottom: 0.9rem; }
+  .scrub { padding-top: 0.75rem; }
+  .scrub a { min-height: 1.6rem; padding: 0.2rem 0; }
+  .card { min-height: 100svh; padding-top: 4rem; padding-bottom: 3.5rem; }
+  .card-tc { top: 3.5rem; }
+}
+
+.gate-legend { display: none; }
+@media (max-width: 30rem) {
+  .gates span { font-size: 0; padding: 0; }
+  .lanes { grid-template-columns: auto 1fr auto; }
+  .gate-legend { display: block; grid-column: 1 / -1; grid-row: 2; margin: 0.25rem 0 0; text-align: center; font: 500 0.625rem/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+}

@@ -166,7 +166,7 @@ const buildSteps = [
         <div class="wrap seq-grid">
           <div>
             <ol class="steps">
-              {buildSteps.map((s) => <li><div><b>{s.b}</b><small>{s.s}</small></div></li>)}
+              {buildSteps.map((s, i) => <li data-n={`0${i + 1}`}><div><b>{s.b}</b><small>{s.s}</small></div></li>)}
             </ol>
           </div>
           <div class="machine" aria-label="Records flow from the client database through map, validate, log and reconcile gates into the ERP. Totals: 130K+ vouchers, 14 locations, 17+ transaction modules.">
@@ -176,9 +176,10 @@ const buildSteps = [
                 Client DB
               </div>
               <div class="pipe">
-                <div class="gates"><span>Map</span><span>Validate</span><span>Log</span><span>Reconcile</span></div>
+                <div class="gates"><span>Map</span><span><i class="long">Validate</i><i class="short">Check</i></span><span>Log</span><span><i class="long">Reconcile</i><i class="short">Match</i></span></div>
                 {Array.from({ length: 8 }, (_, i) => <i class={`tok${i === 5 ? ' bad' : ''}`} style={`--i:${i};top:${18 + ((i * 37) % 62)}%`}></i>)}
               </div>
+              <p class="gate-legend">Map → Check → Log → Match</p>
               <div class="db gold">
                 <svg viewBox="0 0 60 70" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="30" cy="10" rx="26" ry="8"/><path d="M4 10v50c0 4.4 11.6 8 26 8s26-3.6 26-8V10"/><path d="M4 27c0 4.4 11.6 8 26 8s26-3.6 26-8M4 44c0 4.4 11.6 8 26 8s26-3.6 26-8"/></svg>
                 ERP
@@ -339,7 +340,7 @@ const buildSteps = [
       <div class="contact">
         <p class="mono dim">Get in touch</p>
         <a class="big" href={me.tel}>{me.phone}</a>
-        <a class="big" href={`mailto:${me.email}`}>{me.email}</a>
+        <a class="big mail" href={`mailto:${me.email}`}>{me.email.split('@')[0]}@<wbr />{me.email.split('@')[1]}</a>
         <div class="btns">
           <a class="btn solid" href={me.whatsapp}>WhatsApp</a>
           <a class="btn" href={me.linkedin}>LinkedIn</a>

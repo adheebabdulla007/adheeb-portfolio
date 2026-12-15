@@ -14,7 +14,7 @@ const base = import.meta.env.BASE_URL;
     </div>
     <div class="contact" style="justify-content:start">
       <a class="big" href={me.tel}>{me.phone}</a>
-      <a class="big" href={`mailto:${me.email}`}>{me.email}</a>
+      <a class="big mail" href={`mailto:${me.email}`}>{me.email.split('@')[0]}@<wbr />{me.email.split('@')[1]}</a>
       <div class="btns" style="justify-content:start">
         <a class="btn" href={me.whatsapp}>WhatsApp</a>
         <a class="btn" href={me.linkedin}>LinkedIn</a>

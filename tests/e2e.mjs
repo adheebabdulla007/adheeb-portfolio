@@ -59,7 +59,8 @@ for (const [name, ctxOpts] of profiles) {
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => m.type() === 'error' && !page.url().includes('missing-page') && errors.push(m.text()));
+    // 404s are checked on responses below; the 404 page's own console line is expected.
+    page.on('console', (m) => m.type() === 'error' && !/status of 404/.test(m.text()) && errors.push(m.text()));
     page.on('requestfailed', (r) => { if (r.url().startsWith(origin)) errors.push(`request failed ${r.url()}`); });
     page.on('response', (r) => { if (r.url().startsWith(origin) && r.status() >= 400 && !r.url().includes('missing-page')) errors.push(`${r.status()} ${r.url()}`); });
     const tag = `${name}/${reducedMotion === 'reduce' ? 'reduced' : 'motion'}`;
