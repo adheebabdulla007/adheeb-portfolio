@@ -8,7 +8,7 @@ const base = import.meta.env.BASE_URL;
   <header class="cut-head wrap">
     <p class="num">Extended cut · Chapter 06</p>
     <h1>Pursuit</h1>
-    <p class="lede">A multi-tenant hiring platform. Employers post jobs and review applications, candidates search and apply with a résumé, administrators manage accounts. I built it to practise the parts real SaaS gets wrong.</p>
+    <p class="lede">A multi-tenant hiring platform. Employers post jobs and review applications, candidates search and apply with a résumé, administrators manage accounts. I built it to practise multi-tenancy, session security, messaging and testing.</p>
     <div class="btns" style="margin-top:2rem">
       <a class="btn solid" href={me.pursuit}>Source on GitHub</a>
       <a class="btn" href={`${me.pursuit}/blob/main/docs/architecture.md`}>Architecture notes</a>
@@ -29,14 +29,14 @@ const base = import.meta.env.BASE_URL;
   <section class="cut-sec" aria-labelledby="p1">
     <div class="wrap narrow" style="margin-inline:auto">
       <span class="kick">Isolation</span>
-      <h2 id="p1">One company never sees another’s applicants</h2>
+      <h2 id="p1">Tenant isolation</h2>
       <p>EF Core query filters scope every query to the caller’s company, and ownership checks in the services back them up. The tests run against a real SQL Server in a container, not a mock.</p>
     </div>
   </section>
   <section class="cut-sec" aria-labelledby="p2">
     <div class="wrap narrow" style="margin-inline:auto">
       <span class="kick">Sessions</span>
-      <h2 id="p2">Stolen tokens stop working</h2>
+      <h2 id="p2">Session security</h2>
       <ul class="list">
         <li>JWTs in HttpOnly cookies, with CSRF tokens and origin checks.</li>
         <li>Refresh tokens rotate and are stored hashed. Replaying a rotated token revokes the whole session chain.</li>
@@ -47,15 +47,15 @@ const base = import.meta.env.BASE_URL;
   <section class="cut-sec" aria-labelledby="p3">
     <div class="wrap narrow" style="margin-inline:auto">
       <span class="kick">Messaging</span>
-      <h2 id="p3">The application and its event are saved together</h2>
+      <h2 id="p3">Reliable messaging</h2>
       <p>The event goes into an outbox table in the same SQL transaction as the application. A publisher sends it to RabbitMQ with publisher confirms, and reconnects with backoff when the broker goes down. Job search uses Redis cache-aside and falls back to SQL. Résumés sit in private Blob Storage behind time-limited links.</p>
     </div>
   </section>
   <section class="cut-sec" aria-labelledby="p4">
     <div class="wrap narrow" style="margin-inline:auto">
       <span class="kick">Tests</span>
-      <h2 id="p4">Why three browsers</h2>
-      <p>Unit and integration tests passed. The Playwright run across Chromium, Firefox and WebKit found an auth-cookie defect they had missed. That is why every change runs in all three in CI.</p>
+      <h2 id="p4">Cross-browser tests</h2>
+      <p>Unit and integration tests passed. The Playwright run across Chromium, Firefox and WebKit found an auth-cookie defect they had missed.</p>
     </div>
   </section>
 

@@ -18,17 +18,6 @@ const buildSteps = [
 ];
 ---
 <Film home>
-  <!-- COLD OPEN -->
-  <section class="cold" aria-label="Opening">
-    <div>
-      <span class="when rv">January 2026</span>
-      <p class="sub rv">A jewellery retailer in the Gulf is moving onto a new ERP.</p>
-      <p class="sub rv">Everything they have sold, bought and owed sits in a database nobody documented.</p>
-      <p class="sub rv">Move it the usual way, and the history stays behind.</p>
-      <p class="sub rv"><em>Someone has to carry it across. Every record, every gram.</em></p>
-    </div>
-  </section>
-
   <!-- TITLE -->
   <section class="title wrap" aria-labelledby="name">
     <p class="mono gold rv">A career in seven chapters</p>
@@ -52,9 +41,9 @@ const buildSteps = [
       <div class="subs">
         <p class="sub rv">I studied Information Technology at the College of Engineering, Thalassery.</p>
         <!-- TODO(story): why software, and why .NET, in Adheeb's words. -->
-        <p class="sub rv">My final-year project listened for abuse in speech. Audio became text, text became features, and a classifier made the call.</p>
+        <p class="sub rv">My final-year project detected abusive language in speech: audio to text, text to features, then an SVM classifier.</p>
         <p class="sub rv">Then, as an AI/ML trainee at HeveaHill, I prototyped a voice agent that books healthcare appointments.</p>
-        <p class="sub rv"><em>Next came business software, where one wrong number costs someone money.</em></p>
+        <p class="sub rv">After that, I moved into business software.</p>
       </div>
       <div class="frame portrait rv">
         <div class="slate"><span>Sc 01·1</span><span>Interview</span></div>
@@ -84,7 +73,7 @@ const buildSteps = [
     <div class="wrap scene split">
       <div class="subs">
         <p class="sub rv">In October 2025 I joined the team behind a jewellery ERP: sales, purchase, stock, gold schemes and accounts, for retail, wholesale and manufacturing.</p>
-        <p class="sub rv">I learned the product the hard way. One defect at a time.</p>
+        <p class="sub rv">My first months were mostly defect fixes and feature work across the product.</p>
       </div>
       <div class="frame rv">
         <div class="slate"><span>Sc 02·1</span><span>The product</span></div>
@@ -97,8 +86,8 @@ const buildSteps = [
     </div>
     <div class="wrap scene split flip">
       <div class="subs">
-        <p class="sub rv">A sales invoice refused a sale for <em>insufficient stock</em>. The stock report said the weight was right there.</p>
-        <p class="sub rv">Both screens were telling the truth about different numbers. I traced it to the root in SQL and fixed it.</p>
+        <p class="sub rv">One example: a sales invoice reported <em>insufficient stock</em> while the stock report showed the weight was available.</p>
+        <p class="sub rv">I traced the cause in SQL and fixed it.</p>
       </div>
       <div class="frame rv">
         <div class="slate"><span>Sc 02·2</span><span>One defect</span></div>
@@ -111,9 +100,9 @@ const buildSteps = [
     </div>
     <div class="wrap scene split">
       <div class="subs">
-        <p class="sub rv">The application loaded fourteen sets of master data before anyone could work.</p>
-        <p class="sub rv">I moved each one to load only when it was needed. The app starts with less to do.</p>
-        <p class="sub rv">By December I was on site with jewellers, turning how their shops ran into requirements.</p>
+        <p class="sub rv">The application loaded fourteen sets of master data at startup.</p>
+        <p class="sub rv">I changed each one to load only when needed, which reduced the work done at startup.</p>
+        <p class="sub rv">In December I joined on-site visits to jewellery clients to gather requirements.</p>
       </div>
       <div class="frame rv">
         <div class="slate"><span>Sc 02·3</span><span>Startup</span></div>
@@ -135,16 +124,16 @@ const buildSteps = [
     </div>
     <div class="wrap scene split">
       <div class="subs">
-        <p class="sub rv">In January 2026 I was handed ownership of onboarding the company’s first client in the Gulf.</p>
-        <p class="sub rv">Their data lived in a database with no documentation. Our ERP expected something else entirely.</p>
-        <p class="sub rv">And in jewellery, a sale is never one row. Tagged stock, gold weight, savings schemes, cash, bank and tax all move together.</p>
-        <p class="sub rv"><em>Without a bridge, the client would start on day one with their history left behind.</em></p>
+        <p class="sub rv">In January 2026 I was given ownership of onboarding the company’s first GCC client.</p>
+        <p class="sub rv">Their data was in a database with no documentation, and it had to be mapped to our ERP’s schema.</p>
+        <p class="sub rv">In jewellery retail, one sale affects tagged stock, gold weight, savings schemes, cash, bank and tax.</p>
+        <p class="sub rv"><em>The task was to bring their transaction history into the ERP, so they would not start on it with no history.</em></p>
       </div>
       <div class="frame rv">
         <div class="slate"><span>Sc 03·1</span><span>Two systems</span></div>
         <div class="schemas">
           <div class="schema"><h3>Client database</h3><div class="tables" aria-label="Undocumented source tables">{Array.from({ length: 9 }, () => <span>?</span>)}</div></div>
-          <p class="gap">No map</p>
+          <p class="gap">Unmapped</p>
           <div class="schema"><h3>ERP</h3><div class="mods"><span>Stock</span><span>Sales · Purchase</span><span>Schemes</span><span>Vouchers</span><span>Branches</span></div></div>
         </div>
         <p class="caption">Illustration of the starting point: no schema documentation.</p>
@@ -158,9 +147,9 @@ const buildSteps = [
       <span class="card-tc mono" aria-hidden="true">{ch.build.tc}</span>
       <p class="num rv">Chapter {ch.build.n}</p>
       <h2 id="h-build" class="rv d1">{ch.build.title}</h2>
-      <div class="lt rv d2"><b>{ch.build.place}, from an empty project</b><span>{ch.build.when}</span></div>
+      <div class="lt rv d2"><b>{ch.build.place}</b><span>{ch.build.when}</span></div>
     </div>
-    <div class="wrap seq-lead"><p class="sub rv">I didn’t start with the whole migration. I made one thing work, then the next.</p></div>
+    <div class="wrap seq-lead"><p class="sub rv">I built it in steps, one workflow at a time.</p></div>
     <div class="seq" data-seq data-step="5">
       <div class="seq-stage">
         <div class="wrap seq-grid">
@@ -197,12 +186,12 @@ const buildSteps = [
     </div>
     <div class="wrap scene">
       <div class="subs narrow" style="text-align:center;justify-items:center">
-        <p class="sub rv">Copying tables would not have been enough. I replayed the client’s history through the ERP’s own workflows, so migrated data behaves like data entered at the counter.</p>
+        <p class="sub rv">Instead of copying tables, the application replays the history through the ERP’s own workflows, so migrated records behave like records entered in the ERP.</p>
       </div>
       <!-- TODO(story): the hardest moment of the build, in Adheeb's words. -->
       <div class="truths rv">
         <div><h3>Stock</h3><p>Material issue and receipt per barcode, sales and returns tied to inventory, transfers between head office and branches.</p></div>
-        <div><h3>Schemes</h3><p>Customer gold-savings schemes generated, paid into, and redeemed through sales with the same validations as the shop floor.</p></div>
+        <div><h3>Schemes</h3><p>Customer gold-savings schemes generated, paid into, and redeemed through sales, with the ERP’s usual validations.</p></div>
         <div><h3>Accounts</h3><p>Receipt, payment, journal and contra vouchers, with gold, silver and diamond rates and weights carried through.</p></div>
       </div>
       <div class="btns rv" style="justify-content:center">
@@ -221,10 +210,10 @@ const buildSteps = [
     </div>
     <div class="wrap scene split">
       <div class="subs">
-        <p class="sub rv">First on small, controlled slices of real data. Then on a live branch, handed to the client to check.</p>
-        <p class="sub rv">Then the head office and every branch.</p>
+        <p class="sub rv">I tested on small, controlled sets of real data first, then on a live branch, where the client checked the results.</p>
+        <p class="sub rv">Then the head office and the other branches.</p>
         <!-- TODO(story): go-live day, and how reconciliation ended. -->
-        <p class="sub rv"><em>The client went live on the migrated current-year data, history included.</em></p>
+        <p class="sub rv"><em>The client went live on the migrated data for the current year (Jan – Aug 2026), including transaction history.</em></p>
       </div>
       <div class="frame rv">
         <div class="slate"><span>Sc 05·1</span><span>Verification</span></div>
@@ -263,23 +252,22 @@ const buildSteps = [
     <div class="wrap scene">
       <div class="subs narrow">
         <!-- TODO(story): why Adheeb built Pursuit. -->
-        <p class="sub rv">At work I maintained a large .NET Framework product. On my own, I built a modern one from an empty folder.</p>
-        <p class="sub rv">Pursuit is a multi-tenant hiring platform on .NET 10. I built it to practise the parts real SaaS gets wrong.</p>
+                <p class="sub rv">Pursuit is my own project: a multi-tenant hiring platform on ASP.NET Core and .NET 10. I built it to practise tenant isolation, session security and testing.</p>
       </div>
       <div class="tiles">
         <article class="tile rv">
           <div class="tenants" aria-hidden="true"><span class="a">Company A<br />sees its applicants</span><span>Company B<br />sees nothing</span></div>
-          <h3>Tenants stay apart</h3>
+          <h3>Tenant isolation</h3>
           <p>EF Core query filters scope every query to one company. Tested with Testcontainers on a real SQL Server.</p>
         </article>
         <article class="tile rv d1">
           <div class="chain" aria-hidden="true"><span>T1</span>→<span>T2</span>→<span class="x">T1 again</span>→<span class="x">revoked</span></div>
-          <h3>Stolen tokens die</h3>
+          <h3>Token rotation</h3>
           <p>Refresh tokens rotate and are stored hashed. Replaying an old one revokes the whole session chain.</p>
         </article>
         <article class="tile rv d2">
           <div class="browsers" aria-hidden="true"><span>Chromium</span><span>Firefox</span><span class="hit">WebKit ✕</span></div>
-          <h3>Three browsers</h3>
+          <h3>Cross-browser tests</h3>
           <p>Playwright tests across three engines caught an auth-cookie defect that unit and integration tests missed.</p>
         </article>
       </div>
@@ -303,7 +291,7 @@ const buildSteps = [
       <div class="subs narrow">
         <!-- TODO(story): why Dubai, and the next problem Adheeb wants. -->
         <p class="sub rv">I live in Dubai now, and I can start immediately.</p>
-        <p class="sub rv">I’m looking for a software engineer or .NET developer role, on a team where the data has to be right.</p>
+        <p class="sub rv">I’m looking for a software engineer or .NET developer role.</p>
       </div>
     </div>
   </section>
@@ -348,7 +336,7 @@ const buildSteps = [
           <a class="btn" href={`${base}${me.cv}`}>Download CV</a>
         </div>
       </div>
-      <p class="fin">End of part one</p>
+      <p class="fin">End</p>
     </div>
   </section>
 </Film>

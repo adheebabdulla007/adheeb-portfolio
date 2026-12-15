@@ -12,8 +12,8 @@ const workflows = [
 <Film title="Extended cut: the GCC onboarding" description="Extended cut of chapters 3 to 5: how Adheeb Abdulla, as sole developer, built the application that carried a GCC jewellery retailer's history into a new ERP. 130K+ vouchers, 14 locations.">
   <header class="cut-head wrap">
     <p class="num">Extended cut · Chapters 03 – 05</p>
-    <h1>Carrying the history across</h1>
-    <p class="lede">The company’s first GCC client was moving onto our ERP from an undocumented database. I built the application that moved their history with them, from an empty project to a client running live.</p>
+    <h1>GCC client data migration</h1>
+    <p class="lede">The company’s first GCC client was moving onto our ERP from an undocumented database. As sole developer, I built the application that moved their transaction history into the ERP.</p>
     <div class="figs" style="margin-top:3rem">
       <div class="fig gold"><b>130K+</b><span>vouchers</span></div>
       <div class="fig"><b>14</b><span>locations</span></div>
@@ -38,9 +38,9 @@ const workflows = [
     <div class="wrap scene split" style="padding:0">
       <div>
         <span class="kick">The problem</span>
-        <h2 id="g1">History with no map</h2>
+        <h2 id="g1">An undocumented source database</h2>
         <p>The source database had no documentation. I read its structure and data relationships directly, then mapped each part to the ERP’s schema and workflows.</p>
-        <p>In jewellery retail, one sale touches tagged stock, gold weight, customer savings schemes, cash, bank and tax. If any linked figure lands wrong, the stock and account reports stop matching. Without a reliable bridge, the client would have started on the new ERP with their history left behind.</p>
+        <p>In jewellery retail, one sale touches tagged stock, gold weight, customer savings schemes, cash, bank and tax. If any linked figure lands wrong, the stock and account reports stop matching. The task was to bring that history into the ERP, not leave it behind.</p>
       </div>
       <div class="frame">
         <div class="slate"><span>Diagram</span><span>The bridge</span></div>
@@ -76,7 +76,7 @@ const workflows = [
   <section class="cut-sec" aria-labelledby="g3">
     <div class="wrap">
       <span class="kick">Scope</span>
-      <h2 id="g3">22 business workflows, replayed</h2>
+      <h2 id="g3">22 business workflows</h2>
       <p class="narrow" style="margin:0">The application did not copy tables. It replayed the client’s history through the ERP’s own workflows, so migrated data behaves like data entered at the counter. It handles gold, silver, diamond, loose diamond and certified diamond items, with their rates, service rates and weights.</p>
       <ul class="tags" aria-label="Workflows covered">{workflows.map((w) => <li>{w}</li>)}</ul>
     </div>
@@ -86,7 +86,7 @@ const workflows = [
     <div class="wrap scene split" style="padding:0">
       <div>
         <span class="kick">Engineering</span>
-        <h2 id="g4">Built to run again</h2>
+        <h2 id="g4">Reusable design</h2>
         <ul class="list">
           <li><b>JSON pipeline.</b> Source data is extracted, serialised to the ERP’s JSON structure, then deserialised and imported. I reused the product’s own import pattern rather than inventing a new one.</li>
           <li><b>Proforma consolidation.</b> Point-of-sale sales, purchase and return data is consolidated through proforma invoices, which also drive inter-branch material issue and receipt.</li>

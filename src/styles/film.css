@@ -88,14 +88,6 @@ p { margin: 0 0 1em; }
 .js .rv.d1 { transition-delay: 0.15s; } .js .rv.d2 { transition-delay: 0.3s; } .js .rv.d3 { transition-delay: 0.45s; }
 @media (prefers-reduced-motion: reduce) { .js .rv { opacity: 1; transform: none; transition: none; } }
 
-/* ---------- Cold open ---------- */
-.cold { min-height: 100svh; display: grid; place-items: center; padding: 6rem var(--pad); text-align: center; }
-.cold .sub { margin: 0 auto 1.1em; }
-.cold .when { display: block; color: var(--gold); font: 500 0.875rem/1 var(--mono); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 2.5rem; }
-.js .cold .rv { transition-duration: 1.6s; }
-.js .cold .rv:nth-child(2) { transition-delay: 0.9s; } .js .cold .rv:nth-child(3) { transition-delay: 2.1s; }
-.js .cold .rv:nth-child(4) { transition-delay: 3.3s; } .js .cold .rv:nth-child(5) { transition-delay: 4.6s; }
-
 /* Subtitles: the narration. */
 .sub { font: 400 clamp(1.2rem, 1rem + 1vw, 1.7rem)/1.45 var(--body); max-width: 34ch; text-wrap: balance; letter-spacing: -0.005em; }
 .sub em { font-style: normal; color: var(--gold); }
