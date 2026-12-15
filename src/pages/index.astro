@@ -1,129 +1,353 @@
 ---
 import { Image } from 'astro:assets';
-import Page from '../layouts/Page.astro';
-import Counter from '../components/Counter.astro';
-import cutout from '../assets/adheeb-cutout.png';
-import { me, projects } from '../data/site';
+import Film from '../layouts/Film.astro';
+import { me, chapters } from '../data/me';
+import portrait from '../assets/adheeb-cutout.png';
 
 const base = import.meta.env.BASE_URL;
-const art: Record<string, string> = {
-  'gcc-onboarding': `<svg viewBox="0 0 300 300" fill="none"><g stroke="#ff6b4a" stroke-width="2"><rect x="20" y="60" width="90" height="60" rx="12"/><rect x="20" y="140" width="90" height="60" rx="12"/><rect x="20" y="220" width="90" height="60" rx="12"/><path d="M110 90h50M110 170h50M110 250h50M160 90v160"/></g><rect x="180" y="130" width="110" height="80" rx="16" fill="#ff6b4a"/><path d="M160 170h20" stroke="#ff6b4a" stroke-width="2"/></svg>`,
-  'jewellery-erp': `<svg viewBox="0 0 300 300" fill="none"><ellipse cx="170" cy="190" rx="90" ry="96" stroke="#1c1a17" stroke-width="22"/><path d="M120 80l25-40h50l25 40-50 40z" fill="#ff6b4a"/></svg>`,
-  pursuit: `<svg viewBox="0 0 300 300" fill="none" stroke="#171512" stroke-width="2"><circle cx="70" cy="80" r="26"/><circle cx="70" cy="220" r="26"/><rect x="150" y="120" width="120" height="70" rx="16" fill="#171512"/><path d="M96 80c40 0 30 60 54 60M96 220c40 0 30-60 54-60"/></svg>`,
-  'speech-ai': `<svg viewBox="0 0 300 300" fill="none" stroke="#ff6b4a" stroke-width="6" stroke-linecap="round"><path d="M30 150v0M60 120v60M90 90v120M120 130v40M150 70v160M180 110v80M210 140v20M240 100v100M270 150v0"/></svg>`,
-};
+const ch = Object.fromEntries(chapters.map((c) => [c.id, c]));
+const wave = Array.from({ length: 48 }, (_, i) => Math.round(25 + 70 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21))));
+const masters = ['Cart Tag', 'Cart Item', 'Location', 'Template', 'Cash', 'Exchange Rate', 'Company Profile', 'Payout', 'Price Level', 'Incentive Slab', 'Incentive Program', 'Chart of Inventory', 'Weight Machine', 'Employee Shift'];
+const buildSteps = [
+  { b: 'Customer creation', s: 'Automated first, on sample data. The first piece that worked.' },
+  { b: 'Sales invoices', s: 'Several real business scenarios, still on controlled data.' },
+  { b: 'Purchases, returns, point of sale', s: 'The other side of the counter, then the full POS flow.' },
+  { b: 'Real client data', s: 'Mapping the undocumented source schema to the ERP, table by table.' },
+  { b: 'Checks on every record', s: 'Validation, failure logging, selective retry and reconciliation.' },
+  { b: 'A pipeline for volume', s: 'Extract, serialise to JSON, import through the ERP in one run.' },
+];
 ---
-<Page>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap">
-      <p class="chip">{me.status}</p>
-      <h1 id="hero-title">Software that <span class="serif">businesses</span> run on.</h1>
-      <p class="who">
-        I'm Adheeb, a <b>.NET software engineer</b>. For the past year I built and fixed a jewellery ERP used by 500+ retailers, and
-        I was the <b>sole developer of the platform that took the company's first GCC client live</b>.
-      </p>
-      <div class="btns">
-        <a class="btn solid" href={`${base}#work`}>See the work</a>
-        <a class="btn line" href={me.whatsapp}>WhatsApp me</a>
+<Film home>
+  <!-- COLD OPEN -->
+  <section class="cold" aria-label="Opening">
+    <div>
+      <span class="when rv">January 2026</span>
+      <p class="sub rv">A jewellery retailer in the Gulf is moving onto a new ERP.</p>
+      <p class="sub rv">Everything they have sold, bought and owed sits in a database nobody documented.</p>
+      <p class="sub rv">Move it the usual way, and the history stays behind.</p>
+      <p class="sub rv"><em>Someone has to carry it across. Every record, every gram.</em></p>
+    </div>
+  </section>
+
+  <!-- TITLE -->
+  <section class="title wrap" aria-labelledby="name">
+    <p class="mono gold rv">A career in seven chapters</p>
+    <h1 id="name" class="rv d1"><span>Adheeb</span><span>Abdulla</span></h1>
+    <div class="role rv d2">
+      <b>Software engineer · .NET</b>
+      <span class="mono dim">C# · SQL Server · ERP · Dubai</span>
+    </div>
+    <p class="cue" aria-hidden="true">Scroll to play</p>
+  </section>
+
+  <!-- 01 ORIGINS -->
+  <section class="chapter" id="origins" aria-labelledby="h-origins">
+    <div class="card wrap">
+      <span class="card-tc mono" aria-hidden="true">{ch.origins.tc}</span>
+      <p class="num rv">Chapter {ch.origins.n}</p>
+      <h2 id="h-origins" class="rv d1">{ch.origins.title}</h2>
+      <div class="lt rv d2"><b>{ch.origins.place}</b><span>{ch.origins.when}</span></div>
+    </div>
+    <div class="wrap scene split">
+      <div class="subs">
+        <p class="sub rv">I studied Information Technology at the College of Engineering, Thalassery.</p>
+        <!-- TODO(story): why software, and why .NET, in Adheeb's words. -->
+        <p class="sub rv">My final-year project listened for abuse in speech. Audio became text, text became features, and a classifier made the call.</p>
+        <p class="sub rv">Then, as an AI/ML trainee at HeveaHill, I prototyped a voice agent that books healthcare appointments.</p>
+        <p class="sub rv"><em>Next came business software, where one wrong number costs someone money.</em></p>
+      </div>
+      <div class="frame portrait rv">
+        <div class="slate"><span>Sc 01·1</span><span>Interview</span></div>
+        <Image src={portrait} alt="Portrait of Adheeb Abdulla" widths={[480, 800, 1200]} sizes="(min-width: 60rem) 40rem, 100vw" loading="lazy" />
+        <div class="lt"><b>Adheeb Abdulla</b><span>Software engineer</span></div>
+      </div>
+    </div>
+    <div class="wrap scene">
+      <div class="frame rv">
+        <div class="slate"><span>Sc 01·2</span><span>Final-year project · 2025</span></div>
+        <div class="wave" aria-hidden="true">{wave.map((h, i) => <i style={`--h:${h};--i:${i}`}></i>)}</div>
+        <p class="pipe-line" aria-label="Pipeline: speech, text, features, SVM classifier, abusive or not">
+          <span>Speech</span><span class="ar">→</span><span>Text</span><span class="ar">→</span><span>Features</span><span class="ar">→</span><span class="on">SVM</span><span class="ar">→</span><span>Abusive / not</span>
+        </p>
       </div>
     </div>
   </section>
 
-  <section class="proof" aria-label="Highlights">
-    <ul class="wrap">
-      <li><b>7 months</b><span>to Best Developer of the Month, company-wide (May 2026)</span></li>
-      <li><b>130K+</b><span>vouchers onboarded for a GCC jewellery retailer</span></li>
-      <li><b>14</b><span>locations taken live on the ERP</span></li>
-      <li><b>500+</b><span>retail clients on the ERP I worked on</span></li>
-    </ul>
+  <!-- 02 INSIDE THE PRODUCT -->
+  <section class="chapter" id="product" aria-labelledby="h-product">
+    <div class="card wrap">
+      <span class="card-tc mono" aria-hidden="true">{ch.product.tc}</span>
+      <p class="num rv">Chapter {ch.product.n}</p>
+      <h2 id="h-product" class="rv d1">{ch.product.title}</h2>
+      <div class="lt rv d2"><b>Logiology Solutions · {ch.product.place}</b><span>Software developer · {ch.product.when}</span></div>
+    </div>
+    <div class="wrap scene split">
+      <div class="subs">
+        <p class="sub rv">In October 2025 I joined the team behind a jewellery ERP: sales, purchase, stock, gold schemes and accounts, for retail, wholesale and manufacturing.</p>
+        <p class="sub rv">I learned the product the hard way. One defect at a time.</p>
+      </div>
+      <div class="frame rv">
+        <div class="slate"><span>Sc 02·1</span><span>The product</span></div>
+        <div class="figs">
+          <div class="fig"><b data-count="500" data-suffix="+">500+</b><span>clients</span></div>
+          <div class="fig"><b data-count="1000" data-suffix="+">1,000+</b><span>active showrooms</span></div>
+        </div>
+        <p class="caption">C# · .NET Framework · SQL Server · Entity Framework · WPF · WCF</p>
+      </div>
+    </div>
+    <div class="wrap scene split flip">
+      <div class="subs">
+        <p class="sub rv">A sales invoice refused a sale for <em>insufficient stock</em>. The stock report said the weight was right there.</p>
+        <p class="sub rv">Both screens were telling the truth about different numbers. I traced it to the root in SQL and fixed it.</p>
+      </div>
+      <div class="frame rv">
+        <div class="slate"><span>Sc 02·2</span><span>One defect</span></div>
+        <div class="bug">
+          <div class="panel"><h3>Sales invoice</h3><div class="row"><span>Item</span><span>Gold, 22K</span></div><div class="row"><span>Weight</span><span>needed</span></div><p class="warn">✕ Insufficient stock</p></div>
+          <div class="panel"><h3>Stock report</h3><div class="row"><span>Item</span><span>Gold, 22K</span></div><div class="row"><span>Weight</span><span>available</span></div><p class="ok">✓ In stock</p></div>
+        </div>
+        <p class="caption">Illustration. Real client values are confidential.</p>
+      </div>
+    </div>
+    <div class="wrap scene split">
+      <div class="subs">
+        <p class="sub rv">The application loaded fourteen sets of master data before anyone could work.</p>
+        <p class="sub rv">I moved each one to load only when it was needed. The app starts with less to do.</p>
+        <p class="sub rv">By December I was on site with jewellers, turning how their shops ran into requirements.</p>
+      </div>
+      <div class="frame rv">
+        <div class="slate"><span>Sc 02·3</span><span>Startup</span></div>
+        <p class="legend"><span>Before: loaded at startup</span><b>After: loaded on demand</b></p>
+        <ul class="chips flipper rv" aria-label="Master-data modules moved to on-demand loading">
+          {masters.map((m, i) => <li style={`--i:${i}`}>{m}</li>)}
+        </ul>
+      </div>
+    </div>
   </section>
 
-  <section class="band" id="work" aria-labelledby="work-title">
-    <div class="wrap">
-      <div class="center rv">
-        <p class="eyebrow">The work</p>
-        <h2 class="h2" id="work-title">What I’ve built.</h2>
+  <!-- 03 THE PROBLEM -->
+  <section class="chapter" id="problem" aria-labelledby="h-problem">
+    <div class="card wrap">
+      <span class="card-tc mono" aria-hidden="true">{ch.problem.tc}</span>
+      <p class="num rv">Chapter {ch.problem.n}</p>
+      <h2 id="h-problem" class="rv d1">{ch.problem.title}</h2>
+      <div class="lt rv d2"><b>The company’s first GCC client</b><span>{ch.problem.when}</span></div>
+    </div>
+    <div class="wrap scene split">
+      <div class="subs">
+        <p class="sub rv">In January 2026 I was handed ownership of onboarding the company’s first client in the Gulf.</p>
+        <p class="sub rv">Their data lived in a database with no documentation. Our ERP expected something else entirely.</p>
+        <p class="sub rv">And in jewellery, a sale is never one row. Tagged stock, gold weight, savings schemes, cash, bank and tax all move together.</p>
+        <p class="sub rv"><em>Without a bridge, the client would start on day one with their history left behind.</em></p>
       </div>
-      <div class="lineup">
-        {projects.map((p) => (
-          <a class={`tile ${p.tone} rv`} href={`${base}work/${p.slug}/`}>
-            <div>
-              <p class="k">{p.kicker}</p>
-              <h3>{p.name}</h3>
-              <p>{p.line}</p>
+      <div class="frame rv">
+        <div class="slate"><span>Sc 03·1</span><span>Two systems</span></div>
+        <div class="schemas">
+          <div class="schema"><h3>Client database</h3><div class="tables" aria-label="Undocumented source tables">{Array.from({ length: 9 }, () => <span>?</span>)}</div></div>
+          <p class="gap">No map</p>
+          <div class="schema"><h3>ERP</h3><div class="mods"><span>Stock</span><span>Sales · Purchase</span><span>Schemes</span><span>Vouchers</span><span>Branches</span></div></div>
+        </div>
+        <p class="caption">Illustration of the starting point: no schema documentation.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 THE BUILD -->
+  <section class="chapter" id="build" aria-labelledby="h-build">
+    <div class="card wrap">
+      <span class="card-tc mono" aria-hidden="true">{ch.build.tc}</span>
+      <p class="num rv">Chapter {ch.build.n}</p>
+      <h2 id="h-build" class="rv d1">{ch.build.title}</h2>
+      <div class="lt rv d2"><b>{ch.build.place}, from an empty project</b><span>{ch.build.when}</span></div>
+    </div>
+    <div class="seq" data-seq data-step="5">
+      <div class="seq-stage">
+        <div class="wrap seq-grid">
+          <div>
+            <p class="sub" style="margin-bottom:1.5rem">I didn’t start with the whole migration. I made one thing work, then the next.</p>
+            <ol class="steps">
+              {buildSteps.map((s) => <li><div><b>{s.b}</b><small>{s.s}</small></div></li>)}
+            </ol>
+          </div>
+          <div class="machine" aria-label="Records flow from the client database through map, validate, log and reconcile gates into the ERP. Totals: 130K+ vouchers, 14 locations, 17+ transaction modules.">
+            <div class="lanes" aria-hidden="true">
+              <div class="db">
+                <svg viewBox="0 0 60 70" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="30" cy="10" rx="26" ry="8"/><path d="M4 10v50c0 4.4 11.6 8 26 8s26-3.6 26-8V10"/><path d="M4 27c0 4.4 11.6 8 26 8s26-3.6 26-8M4 44c0 4.4 11.6 8 26 8s26-3.6 26-8"/></svg>
+                Client DB
+              </div>
+              <div class="pipe">
+                <div class="gates"><span>Map</span><span>Validate</span><span>Log</span><span>Reconcile</span></div>
+                {Array.from({ length: 8 }, (_, i) => <i class={`tok${i === 5 ? ' bad' : ''}`} style={`--i:${i};top:${18 + ((i * 37) % 62)}%`}></i>)}
+              </div>
+              <div class="db gold">
+                <svg viewBox="0 0 60 70" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="30" cy="10" rx="26" ry="8"/><path d="M4 10v50c0 4.4 11.6 8 26 8s26-3.6 26-8V10"/><path d="M4 27c0 4.4 11.6 8 26 8s26-3.6 26-8M4 44c0 4.4 11.6 8 26 8s26-3.6 26-8"/></svg>
+                ERP
+              </div>
             </div>
-            <span class="go">Explore</span>
-            <span class="art" aria-hidden="true" set:html={art[p.slug]} />
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="band teal" aria-labelledby="counter-title">
-    <div class="wrap">
-      <div class="rv">
-        <p class="eyebrow">Try it</p>
-        <h2 class="h2" id="counter-title">Ring up a sale.</h2>
-        <p class="lede">At a jewellery counter, one sale is weight × gold rate, plus making charges, plus VAT. It also moves a tagged item out of stock and posts to the accounts. That's the domain I build for. Try it below.</p>
-      </div>
-      <Counter />
-      <p class="note">A simplified illustration with sample data. It isn't company software.</p>
-    </div>
-  </section>
-
-  <section class="band" id="about" aria-labelledby="about-title">
-    <div class="wrap about">
-      <figure class="about-photo rv">
-        <Image src={cutout} alt="Adheeb Abdulla" widths={[360, 560, 800]} sizes="(max-width: 54rem) 90vw, 30rem" format="webp" />
-        <figcaption>Dubai, UAE</figcaption>
-      </figure>
-      <div class="story rv">
-        <p class="eyebrow">About</p>
-        <h2 class="h2" id="about-title" style="margin-bottom:2rem">I learn the business first.</h2>
-        <p>I joined Logiology in October 2025 to work on their jewellery ERP: sales, purchase, schemes, reports and printing. By December I was on site with clients, turning how their shops actually work into requirements.</p>
-        <p>In January the company started its first GCC expansion, and I was given the onboarding application to build from scratch. I owned it alone, from the first automated customer record to a live client.</p>
-        <p>Now I'm in Dubai, looking for my next team.</p>
-        <div class="award">
-          <b>Best Developer of the Month, May 2026</b>
-          <span>Company-wide, among junior and senior engineers. For ERP development and ownership of the GCC onboarding application.</span>
+            <div class="seq-figs">
+              <div class="fig gold"><b data-v>130K+</b><span>vouchers</span></div>
+              <div class="fig"><b data-l>14</b><span>locations</span></div>
+              <div class="fig"><b data-m>17+</b><span>transaction modules</span></div>
+            </div>
+            <p class="seq-note">A record that fails a check is logged and retried on its own, not lost in the batch.</p>
+          </div>
         </div>
       </div>
     </div>
-    <div class="wrap about about-more">
-      <div class="rv">
-        <ol class="steps-list" aria-label="Experience and education">
-          <li><span class="when">2026 –</span><div><b>Dubai</b><span>Open to Software Engineer, .NET Developer and Technical Consultant roles</span></div></li>
-          <li><span class="when">Oct 25 – Aug 26</span><div><b>Software Developer, Logiology Solutions</b><span>Jewellery ERP · GCC onboarding platform</span></div></li>
-          <li><span class="when">Aug – Sep 25</span><div><b>AI/ML Trainee, HeveaHill Technologies</b><span>Healthcare voice agent prototype</span></div></li>
-          <li><span class="when">2021 – 25</span><div><b>B.Tech, Information Technology</b><span>College of Engineering Thalassery</span></div></li>
-        </ol>
+    <div class="wrap scene">
+      <div class="subs narrow" style="text-align:center;justify-items:center">
+        <p class="sub rv">Copying tables would not have been enough. I replayed the client’s history through the ERP’s own workflows, so migrated data behaves like data entered at the counter.</p>
       </div>
-      <div class="rv">
-        <div class="skills" style="margin-top:0">
-          <div><h4>Backend</h4><p>C#, .NET 10, .NET Framework, ASP.NET Core, Entity Framework, LINQ, WPF, WCF</p></div>
-          <div><h4>Data</h4><p>SQL Server, T-SQL, Redis, RabbitMQ, JSON pipelines</p></div>
-          <div><h4>ERP domain</h4><p>Sales and purchase, inventory, schemes, accounting vouchers, multi-branch, GST and VAT</p></div>
-          <div><h4>Testing and tools</h4><p>xUnit, Testcontainers, Playwright, FlaUI, Git, Azure DevOps, Docker, GitHub Actions</p></div>
-          <div><h4>Front end</h4><p>React, TypeScript</p></div>
-        </div>
+      <!-- TODO(story): the hardest moment of the build, in Adheeb's words. -->
+      <div class="truths rv">
+        <div><h3>Stock</h3><p>Material issue and receipt per barcode, sales and returns tied to inventory, transfers between head office and branches.</p></div>
+        <div><h3>Schemes</h3><p>Customer gold-savings schemes generated, paid into, and redeemed through sales with the same validations as the shop floor.</p></div>
+        <div><h3>Accounts</h3><p>Receipt, payment, journal and contra vouchers, with gold, silver and diamond rates and weights carried through.</p></div>
+      </div>
+      <div class="btns rv" style="justify-content:center">
+        <a class="btn solid" href={`${base}work/gcc-onboarding/`}>Watch the extended cut</a>
       </div>
     </div>
   </section>
 
-  <section class="band teal contact" id="contact" aria-labelledby="contact-title">
-    <div class="wrap">
-      <p class="eyebrow">Contact</p>
-      <h2 id="contact-title" class="rv">Let's talk.</h2>
-      <p class="lede">I'm in Dubai and can start now. The fastest way to reach me is WhatsApp or a call.</p>
-      <div class="ways">
-        <a href={me.whatsapp}><span>WhatsApp</span><b>Message me</b></a>
-        <a href={me.tel}><span>Call</span><b>{me.phone}</b></a>
-        <a href={`mailto:${me.email}`}><span>Email</span><b>{me.email}</b></a>
-        <a href={me.linkedin}><span>LinkedIn</span><b>adheeb-abdullavp</b></a>
-        <a href={me.github}><span>GitHub</span><b>adheebabdulla007</b></a>
-        <a href={`${base}${me.cv}`}><span>CV</span><b>Download PDF</b></a>
+  <!-- 05 GO-LIVE -->
+  <section class="chapter" id="live" aria-labelledby="h-live">
+    <div class="card wrap">
+      <span class="card-tc mono" aria-hidden="true">{ch.live.tc}</span>
+      <p class="num rv">Chapter {ch.live.n}</p>
+      <h2 id="h-live" class="rv d1">{ch.live.title}</h2>
+      <div class="lt rv d2"><b>{ch.live.place}</b><span>{ch.live.when}</span></div>
+    </div>
+    <div class="wrap scene split">
+      <div class="subs">
+        <p class="sub rv">First on small, controlled slices of real data. Then on a live branch, handed to the client to check.</p>
+        <p class="sub rv">Then the head office and every branch.</p>
+        <!-- TODO(story): go-live day, and how reconciliation ended. -->
+        <p class="sub rv"><em>The client went live on the migrated current-year data, history included.</em></p>
+      </div>
+      <div class="frame rv">
+        <div class="slate"><span>Sc 05·1</span><span>Verification</span></div>
+        <div class="report">
+          <table>
+            <caption class="vh">Migrated data checked against the ERP’s own reports</caption>
+            <thead><tr><th scope="col">Checked</th><th scope="col">Scope</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><td>Stock</td><td>All locations</td><td>Verified</td></tr>
+              <tr><td>Cash</td><td>All locations</td><td>Verified</td></tr>
+              <tr><td>Bank</td><td>All locations</td><td>Verified</td></tr>
+              <tr><td>Transactions</td><td>Jan – Aug 2026</td><td>Verified</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="stamp rv">Live</p>
+      </div>
+    </div>
+    <div class="wrap scene">
+      <div class="award narrow rv">
+        <span class="mono gold">May 2026</span>
+        <b>Best Developer of the Month</b>
+        <span class="dim">Logiology Solutions</span>
       </div>
     </div>
   </section>
-</Page>
+
+  <!-- 06 PURSUIT -->
+  <section class="chapter" id="pursuit" aria-labelledby="h-pursuit">
+    <div class="card wrap">
+      <span class="card-tc mono" aria-hidden="true">{ch.pursuit.tc}</span>
+      <p class="num rv">Chapter {ch.pursuit.n}</p>
+      <h2 id="h-pursuit" class="rv d1">{ch.pursuit.title}</h2>
+      <div class="lt rv d2"><b>{ch.pursuit.place}</b><span>ASP.NET Core · .NET 10 · React</span></div>
+    </div>
+    <div class="wrap scene">
+      <div class="subs narrow">
+        <!-- TODO(story): why Adheeb built Pursuit. -->
+        <p class="sub rv">At work I maintained a large .NET Framework product. On my own, I built a modern one from an empty folder.</p>
+        <p class="sub rv">Pursuit is a multi-tenant hiring platform on .NET 10. I built it to practise the parts real SaaS gets wrong.</p>
+      </div>
+      <div class="tiles">
+        <article class="tile rv">
+          <div class="tenants" aria-hidden="true"><span class="a">Company A<br />sees its applicants</span><span>Company B<br />sees nothing</span></div>
+          <h3>Tenants stay apart</h3>
+          <p>EF Core query filters scope every query to one company. Tested with Testcontainers on a real SQL Server.</p>
+        </article>
+        <article class="tile rv d1">
+          <div class="chain" aria-hidden="true"><span>T1</span>→<span>T2</span>→<span class="x">T1 again</span>→<span class="x">revoked</span></div>
+          <h3>Stolen tokens die</h3>
+          <p>Refresh tokens rotate and are stored hashed. Replaying an old one revokes the whole session chain.</p>
+        </article>
+        <article class="tile rv d2">
+          <div class="browsers" aria-hidden="true"><span>Chromium</span><span>Firefox</span><span class="hit">WebKit ✕</span></div>
+          <h3>Three browsers</h3>
+          <p>Playwright tests across three engines caught an auth-cookie defect that unit and integration tests missed.</p>
+        </article>
+      </div>
+      <p class="stack rv">Also: Redis cache-aside with SQL fallback · RabbitMQ with a transactional outbox · Azure Blob Storage with time-limited links · Docker Compose · GitHub Actions</p>
+      <div class="btns rv">
+        <a class="btn solid" href={`${base}work/pursuit/`}>Watch the extended cut</a>
+        <a class="btn" href={me.pursuit}>Source on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 NOW -->
+  <section class="chapter" id="now" aria-labelledby="h-now">
+    <div class="card wrap">
+      <span class="card-tc mono" aria-hidden="true">{ch.now.tc}</span>
+      <p class="num rv">Chapter {ch.now.n}</p>
+      <h2 id="h-now" class="rv d1">{ch.now.title}</h2>
+      <div class="lt rv d2"><b>{ch.now.place}</b><span>Available now</span></div>
+    </div>
+    <div class="wrap scene">
+      <div class="subs narrow">
+        <!-- TODO(story): why Dubai, and the next problem Adheeb wants. -->
+        <p class="sub rv">I live in Dubai now, and I can start immediately.</p>
+        <p class="sub rv">I’m looking for a software engineer or .NET developer role, on a team where the data has to be right.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHORT VERSION -->
+  <section class="short" id="short" aria-labelledby="h-short">
+    <div class="wrap">
+      <p class="mono gold">For recruiters</p>
+      <h2 id="h-short">The one-minute version</h2>
+      <dl class="facts">
+        <div><dt>Role</dt><dd>Software engineer, .NET. Open to Software Engineer, .NET Developer and Technical Consultant roles.</dd></div>
+        <div><dt>Location</dt><dd>Dubai, UAE. Available immediately.</dd></div>
+        <div><dt>Experience</dt><dd>Software Developer, Logiology Solutions, Oct 2025 – Aug 2026. Jewellery ERP used by 500+ clients and 1,000+ showrooms.</dd></div>
+        <div><dt>Ownership</dt><dd>Sole developer of the migration platform for the company’s first GCC client: 130K+ vouchers, 14 locations, 17+ transaction modules. Client went live.</dd></div>
+        <div><dt>Recognition</dt><dd>Best Developer of the Month, May 2026.</dd></div>
+        <div><dt>Stack</dt><dd>C#, .NET Framework, ASP.NET Core (.NET 10), SQL Server, T-SQL, Entity Framework, WPF, React, TypeScript, Redis, RabbitMQ, Docker.</dd></div>
+        <div><dt>Education</dt><dd>B.Tech, Information Technology, College of Engineering Thalassery, 2021 – 2025.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- CREDITS -->
+  <section class="credits" id="credits" aria-labelledby="h-credits">
+    <div class="wrap">
+      <p class="kick">End credits</p>
+      <h2 id="h-credits">Written and built by<br />Adheeb Abdulla</h2>
+      <dl class="roll">
+        <div><dt>Languages</dt><dd>C# · T-SQL · TypeScript</dd></div>
+        <div><dt>Frameworks</dt><dd>.NET · ASP.NET Core · EF Core · WPF · React</dd></div>
+        <div><dt>Data</dt><dd>SQL Server · Redis · RabbitMQ</dd></div>
+        <div><dt>Testing</dt><dd>xUnit · Testcontainers · Playwright · FlaUI</dd></div>
+        <div><dt>Filmed in</dt><dd>Thalassery · Kozhikode · Dubai</dd></div>
+      </dl>
+      <div class="contact">
+        <p class="mono dim">Get in touch</p>
+        <a class="big" href={me.tel}>{me.phone}</a>
+        <a class="big" href={`mailto:${me.email}`}>{me.email}</a>
+        <div class="btns">
+          <a class="btn solid" href={me.whatsapp}>WhatsApp</a>
+          <a class="btn" href={me.linkedin}>LinkedIn</a>
+          <a class="btn" href={me.github}>GitHub</a>
+          <a class="btn" href={`${base}${me.cv}`}>Download CV</a>
+        </div>
+      </div>
+      <p class="fin">End of part one</p>
+    </div>
+  </section>
+</Film>
