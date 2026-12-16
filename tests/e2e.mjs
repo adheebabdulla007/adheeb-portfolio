@@ -177,6 +177,7 @@ for (const [name, opts] of [['phone', strip(devices['iPhone 13'])], ['desktop', 
     await page.click(`[data-chapter-link="${id}"]`);
     await wait(page, 300);
     await settle(page);
+    await wait(page, 300); // IntersectionObserver callbacks run after the scroll stops
     const r = await page.evaluate((id) => {
       const s = document.getElementById(id).getBoundingClientRect();
       return { top: Math.round(s.top), hash: location.hash, cur: document.querySelector('[aria-current="step"]')?.dataset.chapterLink };
