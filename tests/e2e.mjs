@@ -9,7 +9,8 @@ const origin = process.env.PREVIEW_URL ?? 'http://localhost:4321/adheeb-portfoli
 const engine = { chromium, firefox, webkit }[process.env.BROWSER ?? 'chromium'];
 const shots = process.env.SHOTS;
 if (shots) await mkdir(shots, { recursive: true });
-const browser = await engine.launch(engine === chromium && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const gl = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const browser = await engine.launch(engine === chromium ? { executablePath: process.env.CHROME_PATH || undefined, args: gl } : {});
 const isFirefox = engine === firefox;
 
 const strip = (d) => { const { defaultBrowserType, ...rest } = d; if (isFirefox) { delete rest.isMobile; } return rest; };
@@ -45,7 +46,7 @@ async function layoutCheck(page, where) {
       if (cs.display === 'none' || cs.visibility === 'hidden' || el.closest('[aria-hidden="true"]')) continue;
       const b = el.getBoundingClientRect();
       if (b.width === 0 || b.height === 0) continue;
-      if (b.right > W + 1 && !el.closest('.pipe, .gates')) out.push(`off-screen right: <${el.tagName.toLowerCase()} class="${el.className}"> "${el.textContent.trim().slice(0, 30)}"`);
+      if (b.right > W + 1 && !el.closest('.track')) out.push(`off-screen right: <${el.tagName.toLowerCase()} class="${el.className}"> "${el.textContent.trim().slice(0, 30)}"`);
       if (el.scrollWidth > el.clientWidth + 1 && cs.overflow !== 'visible' && !el.matches('.scrub-t, .vh, .hud-name span') && el.clientWidth > 0) out.push(`clipped text: "${el.textContent.trim().slice(0, 30)}"`);
     }
     return [...new Set(out)].slice(0, 6);
@@ -95,45 +96,49 @@ for (const [name, ctxOpts] of profiles) {
 
     // Home-specific behaviour
     await page.goto(origin, { waitUntil: 'networkidle' });
-    const seq = await page.evaluate(() => {
-      const s = document.querySelector('[data-seq]');
-      return { on: s.classList.contains('seq-on'), v: s.querySelector('[data-v]').textContent };
+    // Avatar: 3D model or poster is visible, and the bubble answers taps.
+    await page.evaluate(() => document.querySelector('[data-avatar]').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(2500);
+    const av = await page.evaluate(() => {
+      const f = document.querySelector('[data-avatar]');
+      const r = f.getBoundingClientRect();
+      return { is3d: f.classList.contains('is-3d'), canvas: !!f.querySelector('canvas'), w: r.width, h: r.height, bubble: f.querySelector('[data-avatar-bubble]').textContent };
     });
-    if (reducedMotion === 'reduce') {
-      if (seq.on) fail(tag, 'sequence animates under reduced motion');
-      if (seq.v !== '130K+') fail(tag, `reduced motion shows ${seq.v} instead of 130K+`);
-    } else if (!seq.on) {
-      // Too short to pin (landscape phones): the scene must then show its final state in the flow.
-      const vh = await page.evaluate(() => innerHeight);
-      if (vh >= 500) fail(tag, 'sequence did not start');
-      if (seq.v !== '130K+') fail(tag, `unpinned sequence shows ${seq.v}`);
-    } else {
-      // Start, middle and end of the sequence
-      const at = async (f) => page.evaluate(async (f) => {
-        const s = document.querySelector('[data-seq]');
-        const top = s.getBoundingClientRect().top + scrollY;
-        scrollTo({ top: top + f * (s.offsetHeight - innerHeight), behavior: 'instant' });
-        await new Promise((r) => setTimeout(r, 250));
-        const stage = s.querySelector('.seq-stage').getBoundingClientRect();
-        const cur = s.querySelector('.steps li.cur');
-        const machine = s.querySelector('.machine').getBoundingClientRect();
-        const curBox = cur?.getBoundingClientRect();
-        return {
-          v: s.querySelector('[data-v]').textContent, step: s.dataset.step,
-          stageTop: Math.round(stage.top), machineBottom: Math.round(machine.bottom), vh: innerHeight,
-          curVisible: !!curBox && curBox.top >= 0 && curBox.bottom <= innerHeight,
-        };
-      }, f);
-      const s0 = await at(0.02), s5 = await at(0.55), s1 = await at(1);
-      if (s0.v !== '0') fail(tag, `sequence start shows ${s0.v}, expected 0`);
-      if (s0.step !== '0') fail(tag, `sequence start step ${s0.step}`);
-      if (s1.v !== '130K+') fail(tag, `sequence end shows ${s1.v}`);
-      if (s1.step !== '5') fail(tag, `sequence end step ${s1.step}`);
-      for (const [k, s] of [['start', s0], ['middle', s5], ['end', s1]]) {
-        if (!s.curVisible) fail(tag, `sequence ${k}: current step is off screen`);
-        if (s.machineBottom > s.vh + 2) fail(tag, `sequence ${k}: animation cut off at bottom (${s.machineBottom} > ${s.vh})`);
-      }
+    if (av.w < 150 || av.h < 150) fail(tag, `avatar too small: ${av.w}x${av.h}`);
+    if (!av.is3d) {
+      // Headless Firefox and WebKit may have no WebGL; the poster fallback is then the expected result.
+      if (engine === chromium) fail(tag, 'avatar fell back to the poster');
+      else if (!(await page.isVisible('.avatar-poster'))) fail(tag, 'no avatar and no poster');
     }
+    await page.click('[data-avatar-hit]');
+    const b2 = await page.textContent('[data-avatar-bubble]');
+    if (b2 === av.bubble) fail(tag, 'avatar tap did not change the bubble');
+    // Stage tabs: click and arrow keys.
+    await page.click('#tab-validate');
+    if (await page.isHidden('#panel-validate')) fail(tag, 'stage tab click did not show its panel');
+    await page.keyboard.press('ArrowRight');
+    if (await page.getAttribute('#tab-import', 'aria-selected') !== 'true') fail(tag, 'arrow key did not move to the next stage');
+    // Coverage filter
+    await page.click('[data-cover] [data-g="Schemes"]');
+    const shown = await page.$$eval('[data-cover] .chips li', (l) => l.filter((x) => !x.hidden).map((x) => x.dataset.g));
+    if (!shown.length || shown.some((g) => g !== 'Schemes')) fail(tag, `coverage filter shows ${[...new Set(shown)]}`);
+    // Startup demo
+    await page.evaluate(() => document.querySelector('[data-boot]').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    await page.click('[data-boot] [data-mode="after"]');
+    await page.click('[data-boot] [data-m="Cash"]');
+    await page.waitForTimeout(400);
+    if (!(await page.textContent('[data-boot-status]')).includes('1 loaded')) fail(tag, `startup demo status: ${await page.textContent('[data-boot-status]')}`);
+    // Tenant demo
+    await page.click('[data-tenant] [data-t="B"]');
+    const rows = await page.$$eval('[data-tenant] .rows li', (l) => l.filter((x) => !x.hidden).map((x) => x.dataset.t));
+    if (!rows.length || rows.some((t) => t !== 'B')) fail(tag, 'tenant demo leaks rows across companies');
+    // Token demo
+    await page.click('[data-tokens] [data-act="refresh"]');
+    await page.click('[data-tokens] [data-act="replay"]');
+    if (!(await page.textContent('[data-chain]')).includes('Session revoked')) fail(tag, 'token replay did not revoke the session');
+    await page.click('[data-tokens] [data-act="reset"]');
+
     // Timecode advances
     if (await page.locator('[data-timecode]').isVisible()) {
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await wait(page, 100);
@@ -181,7 +186,7 @@ for (const [name, opts] of [['phone', strip(devices['iPhone 13'])], ['desktop', 
   const res = await page.request.get(cv);
   if (res.status() !== 200 || !(res.headers()['content-type'] ?? '').includes('pdf')) fail(tag, `CV link ${cv} → ${res.status()} ${res.headers()['content-type']}`);
   // Extended cuts open and link back
-  for (const [btn, url] of [['#build .btn.solid', 'work/gcc-onboarding/'], ['#pursuit .btn.solid', 'work/pursuit/']]) {
+  for (const [btn, url] of [['#migration a[href$="work/gcc-onboarding/"]', 'work/gcc-onboarding/'], ['#pursuit a[href$="work/pursuit/"]', 'work/pursuit/']]) {
     await page.goto(origin, { waitUntil: 'networkidle' });
     await page.locator(btn).scrollIntoViewIfNeeded(); await page.click(btn);
     await page.waitForLoadState('networkidle');
@@ -200,9 +205,9 @@ for (const [name, opts] of [['phone', strip(devices['iPhone 13'])], ['desktop', 
   await page.click('.hud-name'); await page.waitForLoadState('networkidle');
   if (page.url() !== origin) fail(tag, `HUD name went to ${page.url()}`);
   // Deep link straight into a chapter
-  await page.goto('about:blank'); await page.goto(origin + '#build', { waitUntil: 'networkidle' }); await wait(page, 800);
-  const dl = await page.evaluate(() => Math.round(document.getElementById('build').getBoundingClientRect().top));
-  if (Math.abs(dl) > 80) fail(tag, `deep link #build landed at ${dl}px`);
+  await page.goto('about:blank'); await page.goto(origin + '#pursuit', { waitUntil: 'networkidle' }); await wait(page, 800);
+  const dl = await page.evaluate(() => Math.round(document.getElementById('pursuit').getBoundingClientRect().top));
+  if (Math.abs(dl) > 80) fail(tag, `deep link #pursuit landed at ${dl}px`);
   // Resize mid-scroll keeps the page sane
   await page.setViewportSize({ width: 800, height: 600 }); await wait(page, 300);
   await layoutCheck(page, `${tag} resized`);
@@ -262,7 +267,9 @@ for (const [name, opts] of [['phone', strip(devices['iPhone 13'])], ['desktop', 
     const of = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (of > 0) fail('no-js', `/${p}: overflows ${of}px`);
   }
-  if (await page.goto(origin).then(() => page.textContent('[data-v]')) !== '130K+') fail('no-js', 'sequence figure is not final');
+  await page.goto(origin);
+  if ((await page.textContent('[data-count="130"]')) !== '130K+') fail('no-js', 'figure is not final without JavaScript');
+  if (!(await page.isVisible('.avatar-poster'))) fail('no-js', 'avatar poster missing without JavaScript');
   await ctx.close();
 }
 
