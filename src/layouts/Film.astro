@@ -146,6 +146,23 @@ const credits = home ? '#credits' : `${base}#credits`;
       if (a.hash === '#main') (t as HTMLElement).focus?.();
     });
 
+    // Keep keyboard focus clear of the fixed bars. Some browsers ignore
+    // scroll-padding when they scroll a focused element (e.g. <summary>) into view.
+    const hudEl = document.querySelector('.hud');
+    const scrubEl = document.querySelector('.scrub');
+    document.addEventListener('focusin', (e) => {
+      const el = e.target as Element;
+      if (!el?.getBoundingClientRect || el.closest('.hud, .scrub') || el.id === 'main') return;
+      requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const top = hudEl ? hudEl.getBoundingClientRect().bottom : 0;
+        const bottom = scrubEl ? scrubEl.getBoundingClientRect().top : innerHeight;
+        const gap = 12;
+        if (r.bottom > bottom - gap) scrollBy({ top: r.bottom - bottom + gap, behavior: 'instant' as ScrollBehavior });
+        else if (r.top < top + gap) scrollBy({ top: r.top - top - gap, behavior: 'instant' as ScrollBehavior });
+      });
+    });
+
     // A deep link (#build) must land on its chapter even after web fonts change the layout.
     if (location.hash.length > 1) {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
