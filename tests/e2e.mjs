@@ -34,6 +34,18 @@ const pages = ['', 'work/gcc-onboarding/', 'work/pursuit/', 'missing-page/'];
 let fails = 0;
 const fail = (where, msg) => { fails++; console.log(`FAIL [${where}] ${msg}`); };
 const wait = (p, ms) => p.waitForTimeout(ms);
+// Wait until smooth scrolling has stopped (slow CI runners can take longer than a fixed delay)
+const settle = (p) => p.evaluate(() => new Promise((done) => {
+  let last = -1, still = 0;
+  const end = Date.now() + 5000;
+  const tick = () => {
+    const y = scrollY;
+    still = y === last ? still + 1 : 0;
+    last = y;
+    if (still >= 6 || Date.now() > end) done(); else requestAnimationFrame(tick);
+  };
+  tick();
+}));
 
 // Layout problems visible at the current scroll position.
 async function layoutCheck(page, where) {
@@ -163,7 +175,8 @@ for (const [name, opts] of [['phone', strip(devices['iPhone 13'])], ['desktop', 
   const ids = await page.$$eval('[data-chapter-link]', (as) => as.map((a) => a.dataset.chapterLink));
   for (const id of ids) {
     await page.click(`[data-chapter-link="${id}"]`);
-    await wait(page, 1200);
+    await wait(page, 300);
+    await settle(page);
     const r = await page.evaluate((id) => {
       const s = document.getElementById(id).getBoundingClientRect();
       return { top: Math.round(s.top), hash: location.hash, cur: document.querySelector('[aria-current="step"]')?.dataset.chapterLink };
