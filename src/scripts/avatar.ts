@@ -124,9 +124,20 @@ function build() {
 }
 
 export function mountAvatar(host: HTMLElement, opts: { still: boolean }): Avatar | null {
+  // Check for WebGL 2 first, so devices without it keep the poster quietly
+  // instead of three.js logging context errors.
+  const attrs: WebGLContextAttributes = { antialias: true, alpha: true, powerPreference: 'low-power' };
+  const surface = document.createElement('canvas');
+  let context: WebGL2RenderingContext | null = null;
+  try {
+    context = surface.getContext('webgl2', attrs);
+  } catch {
+    context = null;
+  }
+  if (!context) return null;
   let renderer: WebGLRenderer;
   try {
-    renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+    renderer = new WebGLRenderer({ ...attrs, canvas: surface, context });
   } catch {
     return null;
   }
