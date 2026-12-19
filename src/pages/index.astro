@@ -8,7 +8,7 @@ const ch = Object.fromEntries(chapters.map((c) => [c.id, c]));
 const DARK = '#0a0908';
 const LIGHT = '#efe8dc';
 
-// Chapter 1: how one record moves through the migration application.
+// Chapter 1: how one record moves through the onboarding application.
 const pipeline = [
   { id: 'extract', t: 'Extract', d: 'Read the client’s SQL Server data directly. There was no schema documentation, so tables and their relationships were worked out from the data itself.' },
   { id: 'map', t: 'Map', d: 'Map each source structure to the ERP schema and to the workflow that should create it: sales, purchase, stock, schemes or vouchers.' },
@@ -85,15 +85,15 @@ const applicants = [
       <div class="hero-text">
         <p class="mono gold rv">A career in four chapters</p>
         <h1 id="name" class="rv d1"><span>Adheeb</span><span>Abdulla</span></h1>
-        <p class="hero-role rv d2"><b>Software engineer · .NET</b><span class="mono dim">Dubai · available now</span></p>
-        <p class="hero-lede rv d2">I build business software in C# and SQL Server. At Logiology I was the only developer on the application that moved our first GCC client’s history into our jewellery ERP.</p>
+        <p class="hero-role rv d2"><b>Software engineer · .NET</b><span class="mono dim">Dubai</span></p>
+        <p class="hero-lede rv d2">I build business software in C# and SQL Server. When the company expanded into the GCC, I owned the internal application that brought its first GCC client onto our jewellery ERP, as the sole developer.</p>
         <dl class="hero-figs rv d3">
-          <div><dt>Vouchers migrated</dt><dd>130K+</dd></div>
+          <div><dt>Vouchers</dt><dd>130K+</dd></div>
           <div><dt>Locations</dt><dd>14</dd></div>
           <div><dt>ERP clients</dt><dd>500+</dd></div>
         </dl>
         <div class="btns rv d3">
-          <a class="btn solid" href="#migration">Play the story</a>
+          <a class="btn solid" href="#gcc">Play the story</a>
           <a class="btn" href="#credits">Contact</a>
         </div>
       </div>
@@ -101,22 +101,22 @@ const applicants = [
     </div>
   </section>
 
-  <!-- 01 THE MIGRATION -->
-  <section class="chapter tone-dark" id="migration" aria-labelledby="h-migration">
+  <!-- 01 THE FIRST GCC CLIENT -->
+  <section class="chapter tone-dark" id="gcc" aria-labelledby="h-gcc">
     <div class="card wrap">
-      <span class="card-tc mono" aria-hidden="true">{ch.migration.tc}</span>
-      <p class="num rv">Chapter {ch.migration.n}</p>
-      <h2 id="h-migration" class="rv d1">{ch.migration.title}</h2>
-      <div class="lt rv d2"><b>Logiology Solutions · first GCC client</b><span>Sole developer · Jan – Aug 2026</span></div>
+      <span class="card-tc mono" aria-hidden="true">{ch.gcc.tc}</span>
+      <p class="num rv">Chapter {ch.gcc.n}</p>
+      <h2 id="h-gcc" class="rv d1">{ch.gcc.title}</h2>
+      <div class="lt rv d2"><b>GCC expansion · first client</b><span>Sole developer and owner · Jan – Aug 2026</span></div>
     </div>
 
     <div class="wrap scene split">
       <div class="subs">
-        <p class="sub rv">In January 2026 I was given ownership of onboarding the company’s first GCC client, a jewellery retailer with a head office and branches.</p>
-        <p class="sub rv">Their records were in a database with no documentation. I built the application that moved their history into our ERP, and I was the only developer on it.</p>
+        <p class="sub rv">In January 2026 the company signed its first client in the GCC, a jewellery retailer with a head office and branches. I was given full responsibility for bringing them onto our ERP.</p>
+        <p class="sub rv">Their records sat in an undocumented database. I designed, built and ran the internal application that brought their full history across, as the only developer on it.</p>
       </div>
       <div class="figs rv">
-        <div class="fig gold"><b data-count="130" data-suffix="K+">130K+</b><span>vouchers migrated</span></div>
+        <div class="fig gold"><b data-count="130" data-suffix="K+">130K+</b><span>vouchers brought across</span></div>
         <div class="fig"><b data-count="14">14</b><span>locations</span></div>
         <div class="fig"><b data-count="17" data-suffix="+">17+</b><span>transaction modules</span></div>
         <div class="fig"><b>1</b><span>developer</span></div>
@@ -137,7 +137,7 @@ const applicants = [
           </div>
           <span class="db-label gold">ERP</span>
         </div>
-        <div class="tabs" role="tablist" aria-label="Migration stages">
+        <div class="tabs" role="tablist" aria-label="Stages of the application">
           {pipeline.map((p, i) => (
             <button role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i={i}>
               <span class="mono">{String(i + 1).padStart(2, '0')}</span>{p.t}
@@ -179,7 +179,7 @@ const applicants = [
         {growth.map((g, i) => <li class={i === growth.length - 1 ? 'end' : ''}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{g}</li>)}
       </ol>
       <div class="outcome rv">
-        <p class="sub">The client went live on the migrated data for the current year (Jan – Aug 2026), including transaction history.</p>
+        <p class="sub">The client went live on our ERP with the current year (Jan – Aug 2026) and its transaction history.</p>
         <div class="award"><span class="mono gold">May 2026</span><b>Best Developer of the Month</b></div>
       </div>
       <div class="btns rv"><a class="btn solid" href={`${base}work/gcc-onboarding/`}>Read the full case study</a></div>
@@ -192,11 +192,11 @@ const applicants = [
       <span class="card-tc mono" aria-hidden="true">{ch.product.tc}</span>
       <p class="num rv">Chapter {ch.product.n}</p>
       <h2 id="h-product" class="rv d1">{ch.product.title}</h2>
-      <div class="lt rv d2"><b>Jewellery ERP · Logiology Solutions</b><span>Software developer · Oct 2025 – Aug 2026</span></div>
+      <div class="lt rv d2"><b>Jewellery ERP</b><span>Software developer · Oct 2025 – Aug 2026</span></div>
     </div>
     <div class="wrap scene split">
       <div class="subs">
-        <p class="sub rv">Before and alongside the migration, I worked on the product itself: a jewellery ERP for retail, wholesale and manufacturing.</p>
+        <p class="sub rv">Alongside the GCC work, I worked on the product itself: a jewellery ERP for retail, wholesale and manufacturing.</p>
         <p class="sub rv">Features, defect fixes, reports, imports and production support, in C#, .NET Framework, WPF and SQL Server.</p>
       </div>
       <div class="figs rv">
@@ -295,11 +295,11 @@ const applicants = [
       <span class="card-tc mono" aria-hidden="true">{ch.now.tc}</span>
       <p class="num rv">Chapter {ch.now.n}</p>
       <h2 id="h-now" class="rv d1">{ch.now.title}</h2>
-      <div class="lt rv d2"><b>Dubai</b><span>Available now</span></div>
+      <div class="lt rv d2"><b>Dubai</b><span>Next chapter</span></div>
     </div>
     <div class="wrap scene">
       <div class="subs narrow" style="margin-inline:0">
-        <p class="sub rv">I live in Dubai and can start immediately. I’m looking for a software engineer or .NET developer role.</p>
+        <p class="sub rv">I’m based in Dubai and open to software engineer and .NET developer roles, where I can own a product area end to end.</p>
       </div>
     </div>
 
@@ -308,9 +308,9 @@ const applicants = [
       <h2 id="h-short">The one-minute version</h2>
       <dl class="facts">
         <div><dt>Role</dt><dd>Software engineer, .NET. Open to Software Engineer, .NET Developer and Technical Consultant roles.</dd></div>
-        <div><dt>Location</dt><dd>Dubai, UAE. Available immediately.</dd></div>
+        <div><dt>Location</dt><dd>Dubai, UAE.</dd></div>
         <div><dt>Experience</dt><dd>Software Developer, Logiology Solutions, Oct 2025 – Aug 2026. Jewellery ERP used by 500+ clients and 1,000+ showrooms.</dd></div>
-        <div><dt>Ownership</dt><dd>Sole developer of the migration application for the company’s first GCC client: 130K+ vouchers, 14 locations, 17+ transaction modules. Client went live.</dd></div>
+        <div><dt>Ownership</dt><dd>Sole developer and owner of the internal application that onboarded the company’s first GCC client, part of its GCC expansion: 130K+ vouchers, 14 locations, 17+ transaction modules. Client went live.</dd></div>
         <div><dt>Recognition</dt><dd>Best Developer of the Month, May 2026.</dd></div>
         <div><dt>Stack</dt><dd>C#, .NET Framework, ASP.NET Core (.NET 10), SQL Server, T-SQL, Entity Framework, WPF, React, TypeScript, Redis, RabbitMQ, Docker.</dd></div>
         <div><dt>Before</dt><dd>AI/ML trainee, HeveaHill Technologies, 2025: voice-agent prototype. B.Tech, Information Technology, 2021 – 2025.</dd></div>

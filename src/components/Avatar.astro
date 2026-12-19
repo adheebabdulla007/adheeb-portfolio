@@ -1,20 +1,20 @@
 ---
-// Dot-and-line 3D bust with a speech bubble. The still image shows until the 3D model is ready, and stays if WebGL is missing.
+// Portrait drawn in C# code, with a speech bubble. The still image shows until the canvas version is ready.
 const lines = [
   'Hi, I’m Adheeb. I build software in C# and .NET.',
-  'I built the app that moved a GCC client’s history into our ERP.',
-  '130K+ vouchers across 14 locations. I was the only developer on it.',
-  'I’m in Dubai and can start now.',
+  'I was the sole developer of the internal app for our first GCC client.',
+  'I owned it end to end: 130K+ vouchers, 14 locations, live.',
+  'I’m based in Dubai.',
 ];
 ---
 <figure class="avatar" data-avatar>
   <div class="avatar-stage" data-avatar-stage>
     <img class="avatar-poster" src={`${import.meta.env.BASE_URL}avatar-poster.webp`} width="700" height="771" decoding="async"
-      alt="Adheeb's avatar: a classical bust made of dots joined by thin lines" />
+      alt="Portrait of Adheeb drawn with lines of C# code" />
   </div>
-  <button class="avatar-hit" type="button" data-avatar-hit aria-label="Say hello to Adheeb's avatar"></button>
+  <button class="avatar-hit" type="button" data-avatar-hit aria-label="Next line from Adheeb"></button>
   <figcaption class="bubble" aria-live="polite" data-avatar-bubble data-lines={JSON.stringify(lines)}>{lines[0]}</figcaption>
-  <p class="avatar-hint mono" aria-hidden="true">Tap the avatar</p>
+  <p class="avatar-hint mono" aria-hidden="true">Tap the portrait</p>
 </figure>
 
 <script>
@@ -26,16 +26,16 @@ const lines = [
     const lines: string[] = JSON.parse(bubble.dataset.lines || '[]');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let i = 0;
-    let avatar: { nod: () => void } | null = null;
+    let avatar: { nod: (line: number) => void } | null = null;
 
     hit.addEventListener('click', () => {
       i = (i + 1) % lines.length;
       bubble.textContent = lines[i];
       bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
-      avatar?.nod();
+      avatar?.nod(i);
     });
 
-    // Load the 3D model only once the avatar is near the screen and the browser is idle.
+    // Draw the code portrait once it is near the screen and the browser is idle.
     const load = () => import('../scripts/avatar').then(({ mountAvatar }) => {
       avatar = mountAvatar(stage, { still });
       if (avatar) fig.classList.add('is-3d');

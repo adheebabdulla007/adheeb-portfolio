@@ -200,7 +200,7 @@ for (const [name, opts] of [['phone', strip(devices['iPhone 13'])], ['desktop', 
   const res = await page.request.get(cv);
   if (res.status() !== 200 || !(res.headers()['content-type'] ?? '').includes('pdf')) fail(tag, `CV link ${cv} → ${res.status()} ${res.headers()['content-type']}`);
   // Extended cuts open and link back
-  for (const [btn, url] of [['#migration a[href$="work/gcc-onboarding/"]', 'work/gcc-onboarding/'], ['#pursuit a[href$="work/pursuit/"]', 'work/pursuit/']]) {
+  for (const [btn, url] of [['#gcc a[href$="work/gcc-onboarding/"]', 'work/gcc-onboarding/'], ['#pursuit a[href$="work/pursuit/"]', 'work/pursuit/']]) {
     await page.goto(origin, { waitUntil: 'networkidle' });
     await page.locator(btn).scrollIntoViewIfNeeded(); await page.click(btn);
     await page.waitForLoadState('networkidle');

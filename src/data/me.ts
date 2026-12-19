@@ -18,7 +18,7 @@ export const me = {
 
 /** Chapters, most important first. `tone` alternates dark and light. `tc` is the film timecode on the title card. */
 export const chapters = [
-  { id: 'migration', n: '01', title: 'The migration', tone: 'dark', tc: '00:01:12' },
+  { id: 'gcc', n: '01', title: 'The first GCC client', tone: 'dark', tc: '00:01:12' },
   { id: 'product', n: '02', title: 'The product', tone: 'light', tc: '00:09:40' },
   { id: 'pursuit', n: '03', title: 'My own build', tone: 'dark', tc: '00:17:05' },
   { id: 'now', n: '04', title: 'Now', tone: 'light', tc: '00:24:30' },
