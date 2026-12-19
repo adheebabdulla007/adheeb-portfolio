@@ -1,5 +1,5 @@
 ---
-// Sculpted 3D bust with a speech bubble. The SVG poster shows until the 3D model is ready, and stays if WebGL is missing.
+// Dot-and-line 3D bust with a speech bubble. The still image shows until the 3D model is ready, and stays if WebGL is missing.
 const lines = [
   'Hi, I’m Adheeb. I build software in C# and .NET.',
   'I built the app that moved a GCC client’s history into our ERP.',
@@ -9,20 +9,8 @@ const lines = [
 ---
 <figure class="avatar" data-avatar>
   <div class="avatar-stage" data-avatar-stage>
-    <svg class="avatar-poster" viewBox="0 0 200 220" aria-hidden="true">
-      <defs>
-        <radialGradient id="av-stone" cx="0.62" cy="0.3" r="0.8"><stop offset="0" stop-color="#f3ede3" /><stop offset="0.6" stop-color="#ddd4c5" /><stop offset="1" stop-color="#b9ae9c" /></radialGradient>
-      </defs>
-      <path d="M40 200c0-30 8-44 22-50 12-5 22-8 28-16h20c6 8 16 11 28 16 14 6 22 20 22 50z" fill="url(#av-stone)" />
-      <rect x="62" y="200" width="76" height="16" rx="3" fill="#221e1a" />
-      <rect x="64" y="199" width="72" height="1.6" fill="#d9a648" />
-      <path d="M88 118h24l2 22c-4 4-24 4-28 0z" fill="#cfc6b6" />
-      <ellipse cx="72" cy="86" rx="5" ry="10" fill="#d8cfc0" /><ellipse cx="128" cy="86" rx="5" ry="10" fill="#d8cfc0" />
-      <path d="M100 38c-22 0-34 16-34 42 0 24 12 46 34 46s34-22 34-46c0-26-12-42-34-42z" fill="url(#av-stone)" />
-      <path d="M67 78c-3-26 12-42 33-42s36 16 33 42c-4-12-10-18-14-20-8 3-30 3-38 0-4 2-10 8-14 20z" fill="#3b342d" />
-      <path d="M74 104c4 14 13 22 26 22s22-8 26-22c-6 5-12 8-26 8s-20-3-26-8z" fill="#3b342d" />
-      <path d="M100 82v14" stroke="#cfc6b6" stroke-width="3" stroke-linecap="round" fill="none" />
-    </svg>
+    <img class="avatar-poster" src={`${import.meta.env.BASE_URL}avatar-poster.webp`} width="700" height="771" decoding="async"
+      alt="Adheeb's avatar: a classical bust made of dots joined by thin lines" />
   </div>
   <button class="avatar-hit" type="button" data-avatar-hit aria-label="Say hello to Adheeb's avatar"></button>
   <figcaption class="bubble" aria-live="polite" data-avatar-bubble data-lines={JSON.stringify(lines)}>{lines[0]}</figcaption>

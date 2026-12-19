@@ -1,28 +1,29 @@
-// A smooth, sculpted 3D bust that stands in for Adheeb: a faceless gallery-style figure,
-// with only hints of hair and a short beard. Built from a few displaced spheres and lathes
-// (no model download). Loaded lazily; renders only while visible.
+// Adheeb's avatar: a classical bust (blank eyes, curled hair, short beard) drawn as a network
+// of dots joined by thin lines. Shapes are sculpted from a few spheres and lathes, sampled into
+// points, and linked to their nearest neighbours. No model download. Loaded lazily; renders
+// only while visible and sleeps when nothing moves.
 import {
-  AmbientLight, BufferGeometry, Color, CylinderGeometry, DirectionalLight, Group, HemisphereLight,
-  LatheGeometry, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, SphereGeometry, TorusGeometry,
-  Vector2, Vector3, WebGLRenderer,
+  BufferAttribute, BufferGeometry, Color, CylinderGeometry, Group, LatheGeometry,
+  LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PerspectiveCamera, Points, Scene,
+  ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
+import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js';
+
+// The bust rests in a three-quarter view, like a classical portrait, so the profile reads.
+const TURN = -0.55;
 
 export type Avatar = { nod: () => void; destroy: () => void };
 
-const C = {
-  stone: 0xe9e2d6, // warm matte ceramic, close to the site's light tone
-  hair: 0x3b342d, // dark warm grey: a hint of hair and beard, not a likeness
-  plinth: 0x221e1a,
-  gold: 0xd9a648, // the site's accent, used once
-};
-
-function mat(color: number, rough = 0.72, metal = 0) {
-  return new MeshStandardMaterial({ color, roughness: rough, metalness: metal });
-}
+const DOT = new Color(0xefe6d6); // warm white
+const ACCENT = new Color(0xd6b273); // muted gold, for hair and beard
 
 const g2 = (d: number, s: number) => Math.exp(-(d * d) / (2 * s * s));
 
-// Move each vertex of a geometry with f, then recompute smooth normals.
+// Seeded random, so the bust looks the same on every visit.
+function rng(seed: number) {
+  return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+}
+
 function sculpt<T extends BufferGeometry>(geo: T, f: (v: Vector3) => void): T {
   const pos = geo.attributes.position;
   const v = new Vector3();
@@ -35,103 +36,174 @@ function sculpt<T extends BufferGeometry>(geo: T, f: (v: Vector3) => void): T {
   return geo;
 }
 
-// Head shape on a unit sphere: y up, z toward the viewer.
+// Head on a unit sphere: y up, z toward the viewer. Classical planes: a straight brow-to-nose
+// line, smooth blank eyes (no pupils), firm jaw and chin.
+const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function headShape(v: Vector3) {
   const { x, y, z } = v;
-  const front = Math.max(0, z);
-  let sx = 0.74, sy = 0.98, sz = 0.86;
-  // Narrow toward the jaw and chin.
-  if (y < 0) sx *= 1 - 0.3 * Math.pow(-y, 1.6);
-  if (y < -0.2) sz *= 1 - 0.12 * (-y - 0.2);
-  // Fuller back of the skull.
-  if (z < 0 && y > -0.2) sz *= 1.08;
-  v.set(x * sx, y * sy, z * sz);
-  // Soft facial planes, no detail: brow, nose ridge, cheekbones, chin.
-  const f4 = Math.pow(front, 4);
-  v.z += 0.05 * f4 * g2(y - 0.2, 0.07) * g2(x, 0.4);
-  v.z += 0.13 * f4 * g2(x, 0.07) * g2(y + 0.02, 0.14) * (y < 0.15 ? 1 : 0.5);
-  v.z -= 0.035 * f4 * g2(Math.abs(x) - 0.28, 0.1) * g2(y - 0.1, 0.07);
-  v.z += 0.03 * Math.pow(front, 2) * g2(Math.abs(x) - 0.42, 0.12) * g2(y + 0.05, 0.1);
-  v.z += 0.05 * f4 * g2(x, 0.18) * g2(y + 0.78, 0.1);
+  // Base proportions, with the lower face narrowing to the jaw and chin.
+  const jaw = y < 0 ? 1 - 0.36 * Math.pow(-y, 1.5) : 1 - 0.06 * y * y;
+  let sz = 0.86;
+  if (z < 0 && y > -0.3) sz *= 1.06; // fuller back of the skull
+  if (z > 0) sz *= 0.92 + 0.08 * (1 - Math.abs(x)); // flatter face plane
+  v.set(x * 0.74 * jaw, y, z * sz);
+  const w = smooth(0.35, 0.92, z); // only the front of the head gets features
+  const ax = Math.abs(v.x);
+  let d = 0;
+  d += 0.05 * g2(v.y - 0.14, 0.05) * smooth(0.46, 0.2, ax); // brow ridge
+  d -= 0.1 * g2(ax - 0.24, 0.1) * g2(v.y - 0.02, 0.075); // eye sockets
+  d += 0.035 * g2(ax - 0.24, 0.065) * g2(v.y - 0.02, 0.04); // blank eyeballs
+  const nt = smooth(0.12, -0.3, v.y); // 0 at the brow, 1 at the tip
+  d += (0.04 + 0.2 * nt) * g2(v.x, 0.06 + 0.04 * nt) * smooth(-0.42, -0.3, v.y) * smooth(0.22, 0.1, v.y); // nose
+  d += 0.03 * g2(ax - 0.4, 0.1) * g2(v.y + 0.1, 0.08); // cheekbones
+  d += 0.035 * g2(v.x, 0.14) * g2(v.y + 0.5, 0.04); // lips
+  d -= 0.02 * g2(v.x, 0.12) * g2(v.y + 0.62, 0.03); // under the lip
+  d += 0.07 * g2(v.x, 0.16) * g2(v.y + 0.78, 0.08); // chin
+  v.z += d * w;
 }
 
-function build() {
-  const root = new Group();
+type Part = { geo: BufferGeometry; count: number; color: Color; head: boolean; curl?: number };
 
+function parts(): Part[] {
+  const head = (r: number, ...args: ConstructorParameters<typeof SphereGeometry>) =>
+    sculpt(new SphereGeometry(...args), (v) => { v.divideScalar(0.8); headShape(v); v.multiplyScalar(0.8 * r); });
+
+  const skull = head(1, 0.8, 96, 72);
+  // Hair: a shell over the top and back, tilted so the hairline sits back at the front.
+  const hair = head(1.07, 0.8, 96, 48, 0, Math.PI * 2, 0, Math.PI * 0.42).rotateX(-0.3);
+  // Beard: along the jaw and chin.
+  const beard = head(1.05, 0.8, 96, 40, Math.PI * 0.12, Math.PI * 0.76, Math.PI * 0.64, Math.PI * 0.3);
+  for (const g of [skull, hair, beard]) g.translate(0, 0.46, 0.02);
+
+  const ears = [-1, 1].map((s) => new SphereGeometry(0.13, 16, 12).scale(0.45, 1, 0.75).translate(0.58 * s, 0.44, -0.04));
+  const neck = new CylinderGeometry(0.26, 0.34, 0.9, 40, 1, true).translate(0, -0.36, 0);
   // Shoulders and chest, cut like a classical bust.
-  const torso = new Mesh(
-    new LatheGeometry(
-      [[0, -1.78], [0.56, -1.78], [0.74, -1.7], [0.94, -1.5], [1.1, -1.28], [1.2, -1.08], [1.22, -0.96], [1.14, -0.84], [0.9, -0.72], [0.6, -0.62], [0.36, -0.57], [0, -0.56]]
-        .map(([x, y]) => new Vector2(x, y)),
-      64,
-    ),
-    mat(C.stone),
-  );
-  torso.scale.set(1, 1, 0.5);
-  root.add(torso);
+  const torso = new LatheGeometry(
+    [[0.56, -1.78], [0.74, -1.7], [0.94, -1.5], [1.1, -1.28], [1.2, -1.08], [1.22, -0.96], [1.14, -0.84], [0.9, -0.72], [0.6, -0.62], [0.36, -0.57], [0, -0.56]]
+      .map(([x, y]) => new Vector2(x, y)),
+    64,
+  ).scale(1, 1, 0.5);
 
-  // Plinth with a thin gold ring.
-  const plinth = new Mesh(new CylinderGeometry(0.62, 0.7, 0.34, 64), mat(C.plinth, 0.55, 0.1));
-  plinth.position.y = -1.95;
-  root.add(plinth);
-  const ring = new Mesh(new TorusGeometry(0.66, 0.016, 8, 80), mat(C.gold, 0.35, 0.7));
-  ring.rotation.x = Math.PI / 2;
-  ring.position.y = -1.79;
-  root.add(ring);
+  return [
+    { geo: skull, count: 5200, color: DOT, head: true },
+    { geo: hair, count: 2200, color: ACCENT, head: true, curl: 0.05 },
+    { geo: beard, count: 1000, color: ACCENT, head: true, curl: 0.03 },
+    ...ears.map((geo) => ({ geo, count: 60, color: DOT, head: true })),
+    { geo: neck, count: 320, color: DOT, head: false },
+    { geo: torso, count: 1700, color: DOT, head: false },
+  ];
+}
 
-  const neck = new Mesh(new CylinderGeometry(0.25, 0.33, 0.8, 40), mat(C.stone));
-  neck.position.y = -0.26;
-  neck.rotation.x = 0.08;
-  root.add(neck);
+type Cloud = { dots: BufferGeometry; lines: BufferGeometry; solids: BufferGeometry[] };
 
-  // Head pivots at the top of the neck.
-  const head = new Group();
-  head.position.y = -0.16;
-  root.add(head);
-
-  const skull = new Mesh(sculpt(new SphereGeometry(0.8, 96, 72), (v) => { v.divideScalar(0.8); headShape(v); v.multiplyScalar(0.8); }), mat(C.stone));
-  skull.position.set(0, 0.62, 0.02);
-  head.add(skull);
-
-  // Ears: soft flattened shapes.
-  for (const s of [-1, 1]) {
-    const ear = new Mesh(new SphereGeometry(0.13, 24, 16), mat(C.stone));
-    ear.scale.set(0.45, 1, 0.75);
-    ear.position.set(0.58 * s, 0.6, -0.04);
-    head.add(ear);
+// Sample dots on each part and join them to their two nearest neighbours.
+function cloud(list: Part[], rand: () => number): Cloud {
+  const pos: number[] = [];
+  const col: number[] = [];
+  const seed: number[] = [];
+  const p = new Vector3(), n = new Vector3();
+  const light = new Vector3(-0.35, 0.5, 0.8).normalize();
+  for (const part of list) {
+    const sampler = new MeshSurfaceSampler(new Mesh(part.geo)).setRandomGenerator(rand).build();
+    const total = part.count;
+    for (let i = 0; i < total; i++) {
+      sampler.sample(p, n);
+      // Keep dots on thin horizontal bands, like a scan: the bands bend around the
+      // brow, nose and chin, which is what makes the face readable.
+      const band = ((p.y + 10) / 0.045) % 1;
+      if (band > 0.3) { i--; continue; }
+      if (part.curl) {
+        // Small regular offsets along the surface normal read as curls.
+        const a = p.x * 38 + p.y * 31 + p.z * 17;
+        p.addScaledVector(n, part.curl * (0.5 + 0.5 * Math.sin(a)));
+      }
+      pos.push(p.x, p.y, p.z);
+      // Shade each dot by how much it faces the light, with a soft rim on the edges.
+      const shade = 0.32 + 0.9 * Math.pow(Math.max(0, n.dot(light)), 1.5) + 0.25 * (1 - Math.abs(n.z));
+      const k = Math.min(1, shade);
+      col.push(part.color.r * k, part.color.g * k, part.color.b * k);
+      seed.push(rand());
+    }
   }
 
-  // Hair: a close shell over the top and back with a soft lift at the front.
-  const hair = new Mesh(
-    sculpt(new SphereGeometry(0.8, 96, 48, 0, Math.PI * 2, 0, Math.PI * 0.4), (v) => {
-      v.divideScalar(0.8);
-      headShape(v);
-      const lift = 0.05 + 0.05 * Math.max(0, v.z) * g2(v.y - 0.75, 0.25);
-      v.multiplyScalar(0.8 * (1 + lift));
-    }),
-    mat(C.hair, 0.85),
-  );
-  hair.position.copy(skull.position);
-  hair.rotation.x = -0.32; // hairline sits back at the front, lower at the back
-  head.add(hair);
+  const count = pos.length / 3;
+  const dots = new BufferGeometry();
+  dots.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+  dots.setAttribute('color', new BufferAttribute(new Float32Array(col), 3));
+  dots.setAttribute('seed', new BufferAttribute(new Float32Array(seed), 1));
 
-  // Beard: a thin shell along the jaw and chin, same tone as the hair.
-  const beard = new Mesh(
-    sculpt(new SphereGeometry(0.8, 96, 40, Math.PI * 0.14, Math.PI * 0.72, Math.PI * 0.68, Math.PI * 0.27), (v) => {
-      v.divideScalar(0.8);
-      headShape(v);
-      v.multiplyScalar(0.8 * 1.02);
-    }),
-    mat(C.hair, 0.9),
-  );
-  beard.position.copy(skull.position);
-  head.add(beard);
-
-  return { root, head, torso };
+  // A spatial grid keeps the neighbour search fast.
+  const cell = 0.12;
+  const grid = new Map<string, number[]>();
+  for (let i = 0; i < count; i++) {
+    const k = `${Math.floor(pos[i * 3] / cell)},${Math.floor(pos[i * 3 + 1] / cell)},${Math.floor(pos[i * 3 + 2] / cell)}`;
+    let list2 = grid.get(k);
+    if (!list2) grid.set(k, (list2 = []));
+    list2.push(i);
+  }
+  const seg: number[] = [];
+  const segCol: number[] = [];
+  const seen = new Set<number>();
+  for (let i = 0; i < count; i += 2) {
+    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+    const cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
+    const best: [number, number][] = [];
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
+      for (const j of grid.get(`${cx + a},${cy + b},${cz + c}`) ?? []) {
+        if (j === i) continue;
+        const d = (pos[j * 3] - x) ** 2 + (pos[j * 3 + 1] - y) ** 2 + (pos[j * 3 + 2] - z) ** 2;
+        if (d < cell * cell) best.push([d, j]);
+      }
+    }
+    best.sort((u, v) => u[0] - v[0]);
+    for (const [, j] of best.slice(0, 2)) {
+      const id = i < j ? i * count + j : j * count + i;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      seg.push(x, y, z, pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2]);
+      segCol.push(col[i * 3], col[i * 3 + 1], col[i * 3 + 2], col[j * 3], col[j * 3 + 1], col[j * 3 + 2]);
+    }
+  }
+  const lines = new BufferGeometry();
+  lines.setAttribute('position', new BufferAttribute(new Float32Array(seg), 3));
+  lines.setAttribute('color', new BufferAttribute(new Float32Array(segCol), 3));
+  return { dots, lines, solids: list.map((q) => q.geo) };
 }
 
+const dotMaterial = (pixelRatio: number) => new ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  uniforms: { uTime: { value: 0 }, uPulse: { value: -10 }, uScale: { value: pixelRatio } },
+  vertexShader: /* glsl */ `
+    attribute float seed;
+    attribute vec3 color;
+    uniform float uTime, uPulse, uScale;
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+      vec4 world = modelMatrix * vec4(position, 1.0);
+      vec4 mv = viewMatrix * world;
+      // After a tap, a band of light runs up the bust.
+      float k = (world.y + 2.0) - (uTime - uPulse) * 4.0;
+      float wave = exp(-k * k * 6.0);
+      float twinkle = 0.75 + 0.25 * sin(uTime * 1.5 + seed * 40.0);
+      vColor = color + vec3(0.25) * wave;
+      vAlpha = min(1.0, twinkle * 0.9 + wave);
+      gl_PointSize = (2.4 + 2.5 * wave + seed * 1.2) * uScale * (8.6 / -mv.z);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */ `
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      if (d > 0.5) discard;
+      gl_FragColor = vec4(vColor, vAlpha * smoothstep(0.5, 0.15, d));
+    }`,
+});
+
 export function mountAvatar(host: HTMLElement, opts: { still: boolean }): Avatar | null {
-  // Check for WebGL 2 first, so devices without it keep the poster quietly
+  // Check for WebGL 2 first, so devices without it keep the still image quietly
   // instead of three.js logging context errors.
   const attrs: WebGLContextAttributes = { antialias: true, alpha: true, powerPreference: 'low-power' };
   const surface = document.createElement('canvas');
@@ -148,7 +220,8 @@ export function mountAvatar(host: HTMLElement, opts: { still: boolean }): Avatar
   } catch {
     return null;
   }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr);
   renderer.setClearColor(new Color(0x000000), 0);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
@@ -159,23 +232,36 @@ export function mountAvatar(host: HTMLElement, opts: { still: boolean }): Avatar
   camera.position.set(0, 0.2, 9.4);
   camera.lookAt(0, -0.5, 0);
 
-  scene.add(new HemisphereLight(0xfff6e8, 0x2a221a, 1.1));
-  scene.add(new AmbientLight(0xffffff, 0.2));
-  const key = new DirectionalLight(0xfff3e0, 2.0);
-  key.position.set(2.5, 3, 4);
-  scene.add(key);
-  const fill = new DirectionalLight(0xfff3e0, 0.5);
-  fill.position.set(-3, 0.5, 3);
-  scene.add(fill);
-  const rim = new DirectionalLight(0xd9a648, 1.6); // the site's gold, as a rim light only
-  rim.position.set(-3.5, 2.5, -3);
-  scene.add(rim);
-
-  const { root, head, torso } = build();
+  const root = new Group();
+  const head = new Group();
+  const body = new Group();
+  head.position.y = -0.3; // pivot at the neck
+  root.add(body, head);
   root.position.y = 0.05;
   scene.add(root);
 
-  // Pointer: head and eyes turn toward it.
+  const rand = rng(7);
+  const all = parts();
+  const dm = dotMaterial(dpr);
+  const lm = new LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false });
+  // Invisible solids write depth only, so dots on the far side stay hidden.
+  const hide = new MeshBasicMaterial({ colorWrite: false });
+  for (const [group, isHead] of [[head, true], [body, false]] as const) {
+    const c = cloud(all.filter((q) => q.head === isHead), rand);
+    const items = [new Points(c.dots, dm), new LineSegments(c.lines, lm)];
+    for (const g of c.solids) {
+      const m = new Mesh(g, hide);
+      m.scale.setScalar(0.985);
+      m.renderOrder = -1;
+      items.push(m as never);
+    }
+    for (const o of items) {
+      if (isHead) o.position.y = 0.3; // undo the pivot offset
+      group.add(o);
+    }
+  }
+
+  // Pointer: head and shoulders turn toward it.
   const target = { x: 0, y: 0 };
   const now = { x: 0, y: 0 };
   const onPointer = (e: PointerEvent) => {
@@ -194,6 +280,9 @@ export function mountAvatar(host: HTMLElement, opts: { still: boolean }): Avatar
   let last = performance.now();
   let t = 0;
   let idleSince = performance.now();
+
+  const draw = () => { dm.uniforms.uTime.value = t; renderer.render(scene, camera); };
+
   const resize = () => {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
@@ -205,8 +294,6 @@ export function mountAvatar(host: HTMLElement, opts: { still: boolean }): Avatar
     draw();
   };
 
-  const draw = () => renderer.render(scene, camera);
-
   const step = (time: number) => {
     const dt = Math.min(0.05, (time - last) / 1000);
     last = time;
@@ -216,14 +303,12 @@ export function mountAvatar(host: HTMLElement, opts: { still: boolean }): Avatar
     let nod = 0;
     if (nodT >= 0) {
       nodT += dt;
-      nod = Math.sin(nodT * 9) * 0.12 * Math.max(0, 1 - nodT / 1.1);
-      if (nodT > 1.1) nodT = -1;
+      nod = Math.sin(nodT * 9) * 0.1 * Math.max(0, 1 - nodT / 1.1);
+      if (nodT > 1.4) nodT = -1;
     }
-    head.rotation.y = now.x * 0.45;
-    head.rotation.x = now.y * 0.22 + nod;
-    root.rotation.y = now.x * 0.15;
-    torso.scale.y = 1 + Math.sin(t * 1.6) * 0.006;
-    head.position.y = Math.sin(t * 1.6) * 0.01;
+    head.rotation.y = TURN * 0.6 + now.x * 0.4;
+    head.rotation.x = now.y * 0.2 + nod;
+    root.rotation.y = TURN * 0.4 + now.x * 0.18;
     draw();
     // Settle to sleep after a few quiet seconds to save battery; pointer or tap wakes it.
     const settled = Math.abs(target.x - now.x) < 0.002 && Math.abs(target.y - now.y) < 0.002 && nodT < 0;
@@ -247,13 +332,17 @@ export function mountAvatar(host: HTMLElement, opts: { still: boolean }): Avatar
   ro.observe(host);
   const onVis = () => { if (!document.hidden) wake(); };
   document.addEventListener('visibilitychange', onVis);
+  head.rotation.y = TURN * 0.6;
+  root.rotation.y = TURN * 0.4;
   resize();
   wake();
 
   return {
     nod() {
       if (opts.still) return;
-      nodT = 0; wake();
+      nodT = 0;
+      dm.uniforms.uPulse.value = t;
+      wake();
     },
     destroy() {
       cancelAnimationFrame(raf);
