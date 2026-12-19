@@ -1,5 +1,5 @@
 ---
-// 3D avatar with a speech bubble. The SVG poster shows until the 3D model is ready, and stays if WebGL is missing.
+// Robot avatar (3D) with a speech bubble. The SVG poster shows until the 3D model is ready, and stays if WebGL is missing.
 const lines = [
   'Hi, I’m Adheeb. I build software in C# and .NET.',
   'I built the app that moved a GCC client’s history into our ERP.',
@@ -9,18 +9,26 @@ const lines = [
 ---
 <figure class="avatar" data-avatar>
   <div class="avatar-stage" data-avatar-stage>
-    <svg class="avatar-poster" viewBox="0 0 200 220" aria-hidden="true">
-      <path d="M18 220c4-44 30-62 82-62s78 18 82 62z" fill="#e6dccb" />
-      <path d="M86 150h28v22l-14 14-14-14z" fill="#9c6f52" />
-      <ellipse cx="100" cy="96" rx="44" ry="54" fill="#9c6f52" />
-      <path d="M56 92c-2-40 18-58 46-58 30 0 48 16 44 56-6-14-14-22-26-24-20 6-44 4-64 26z" fill="#17120f" />
-      <path d="M58 104c2 30 18 46 42 46s40-16 42-46c-6 16-14 24-20 26-6-6-36-6-44 0-6-2-14-10-20-26z" fill="#17120f" />
-      <circle cx="84" cy="98" r="4" fill="#0f0c0a" /><circle cx="116" cy="98" r="4" fill="#0f0c0a" />
+    <svg class="avatar-poster" viewBox="18 34 164 186" aria-hidden="true">
+      <path d="M22 220c2-34 14-50 34-56 12-4 28-6 44-6s32 2 44 6c20 6 32 22 34 56z" fill="#e8e1d5" />
+      <rect x="117" y="186" width="26" height="13" rx="5" fill="#2a2520" />
+      <text x="130" y="196" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#d9a648" text-anchor="middle">&lt;/&gt;</text>
+      <rect x="88" y="142" width="24" height="22" rx="4" fill="#2a2520" />
+      <rect x="85" y="146" width="30" height="4" rx="2" fill="#cfc6b6" /><rect x="85" y="156" width="30" height="4" rx="2" fill="#cfc6b6" />
+      <path d="M52 92a46 46 0 0 1 96 0" fill="none" stroke="#2a2520" stroke-width="5" />
+      <rect x="54" y="62" width="92" height="82" rx="24" fill="#e8e1d5" />
+      <path d="M53 92V82a22 22 0 0 1 22-22h50a22 22 0 0 1 22 22v10z" fill="#2a2520" />
+      <rect x="62" y="80" width="76" height="52" rx="12" fill="#0f0d0b" />
+      <rect x="66" y="84" width="68" height="44" rx="10" fill="#100e0c" />
+      <rect x="77" y="94" width="11" height="17" rx="5.5" fill="#f2d9a6" /><rect x="112" y="94" width="11" height="17" rx="5.5" fill="#f2d9a6" />
+      <text x="100" y="124" font-family="ui-monospace, monospace" font-size="9" font-weight="600" fill="#d9a648" text-anchor="middle">&gt;_</text>
+      <rect x="44" y="92" width="11" height="30" rx="5" fill="#2a2520" /><rect x="145" y="92" width="11" height="30" rx="5" fill="#2a2520" />
+      <path d="M150 116q-4 16-22 18" fill="none" stroke="#2a2520" stroke-width="2.5" stroke-linecap="round" /><circle cx="127" cy="134" r="3" fill="#d9a648" />
     </svg>
   </div>
-  <button class="avatar-hit" type="button" data-avatar-hit aria-label="Say hello to Adheeb's avatar"></button>
+  <button class="avatar-hit" type="button" data-avatar-hit aria-label="Say hello to Adheeb's robot"></button>
   <figcaption class="bubble" aria-live="polite" data-avatar-bubble data-lines={JSON.stringify(lines)}>{lines[0]}</figcaption>
-  <p class="avatar-hint mono" aria-hidden="true">Tap the avatar</p>
+  <p class="avatar-hint mono" aria-hidden="true">Tap the robot</p>
 </figure>
 
 <script>
