@@ -1,0 +1,187 @@
+---
+import '@fontsource-variable/oswald';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/film.css';
+import { me, chapters } from '../data/me';
+
+interface Props { title?: string; description?: string; home?: boolean; }
+const { title, description = me.summary, home = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const full = title ? `${title} · ${me.name}` : `${me.name} · Software Engineer, .NET · Dubai`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = new URL(`${base}og.jpg`, Astro.site);
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Person', name: me.name, jobTitle: me.role,
+  email: `mailto:${me.email}`, telephone: '+971508743256',
+  address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
+  url: new URL(base, Astro.site).toString(), sameAs: [me.linkedin, me.github],
+  knowsAbout: ['C#', '.NET', 'ASP.NET Core', 'SQL Server', 'ERP', 'Data integrity', 'Jewellery retail'],
+};
+const credits = home ? '#credits' : `${base}#credits`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#0a0908" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body class={home ? 'is-home' : 'is-cut'}>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="hud">
+    <a class="hud-name" href={base}><span class="mono-mark" aria-hidden="true">AA</span><span>{me.name}</span></a>
+    <div class="hud-right">
+      {home && <span class="tc" aria-hidden="true" data-timecode>00:00:00:00</span>}
+      <a class="hud-link" href={`${base}${me.cv}`}>CV</a>
+      <a class="hud-link hud-skip" href={credits}>{home ? 'Skip to credits' : 'Contact'}</a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"><slot /></main>
+
+  {home && (
+    <nav class="scrub" aria-label="Chapters">
+      <div class="scrub-bar" aria-hidden="true"><i data-progress></i></div>
+      <ol>
+        {chapters.map((c) => (
+          <li><a href={`#${c.id}`} data-chapter-link={c.id}><span class="scrub-n">{c.n}</span><span class="scrub-t">{c.title}</span></a></li>
+        ))}
+        <li><a href="#credits" data-chapter-link="credits"><span class="scrub-n">END</span><span class="scrub-t">Credits</span></a></li>
+      </ol>
+    </nav>
+  )}
+
+  <script>
+    const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fmt = (n: number) => n.toLocaleString('en-US');
+
+    // Reveal on scroll
+    const rv = document.querySelectorAll<HTMLElement>('.rv');
+    if ('IntersectionObserver' in window && motion) {
+      const io = new IntersectionObserver((list) => {
+        for (const e of list) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -12% 0px' });
+      rv.forEach((el) => io.observe(el));
+    } else rv.forEach((el) => el.classList.add('in'));
+
+    // Count-up numbers. HTML holds the final value, so no-JS and reduced motion show the truth.
+    const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+    if (motion && 'IntersectionObserver' in window) {
+      const run = (el: HTMLElement) => {
+        const to = Number(el.dataset.count); const suffix = el.dataset.suffix ?? ''; const t0 = performance.now();
+        const tick = (t: number) => {
+          const p = Math.min(1, (t - t0) / 1400); const e = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmt(Math.round(to * e)) + (p === 1 ? suffix : '');
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      };
+      const io = new IntersectionObserver((list) => {
+        for (const e of list) if (e.isIntersecting) { run(e.target as HTMLElement); io.unobserve(e.target); }
+      }, { threshold: 0.6 });
+      counters.forEach((el) => io.observe(el));
+    }
+
+    // Timecode and progress bar, driven by scroll. The top bar takes the tone (dark or light) of what is under it.
+    const tc = document.querySelector<HTMLElement>('[data-timecode]');
+    const bar = document.querySelector<HTMLElement>('[data-progress]');
+    const RUNTIME = 26 * 60 + 40; // seconds of "film"
+    const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
+    const toned = [...document.querySelectorAll<HTMLElement>('.tone-light, .tone-dark')];
+    const pending = () => document.querySelectorAll<HTMLElement>('.rv:not(.in)');
+    const sweep = () => { for (const el of pending()) if (el.getBoundingClientRect().top < innerHeight * 0.9) el.classList.add('in'); };
+    const toneAt = (y: number) => {
+      for (const s of toned) {
+        const r = s.getBoundingClientRect();
+        if (r.top > y || r.bottom <= y) continue;
+        let light = s.classList.contains('tone-light');
+        // The top of a fading card still shows the previous tone.
+        if (s.matches('.fade-top') && y < r.top + innerHeight * 0.3) light = !light;
+        return light ? 'light' : 'dark';
+      }
+      return 'dark';
+    };
+    let queued = false;
+    const frame = () => {
+      queued = false;
+      if (motion) sweep();
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const p = max > 0 ? Math.min(1, scrollY / max) : 0;
+      if (bar) bar.style.transform = `scaleX(${p})`;
+      if (tc) { const s = p * RUNTIME; tc.textContent = `00:${pad(s / 60)}:${pad(s % 60)}:${pad((s * 24) % 24)}`; }
+      document.body.dataset.top = toneAt(40);
+      document.body.dataset.bottom = toneAt(innerHeight - 30);
+    };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    frame();
+
+    // Smooth scrolling only for in-page link clicks, so keyboard focus jumps stay instant.
+    if (motion) document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+      const t = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (!t) return;
+      e.preventDefault();
+      history.pushState(null, '', a.hash);
+      t.scrollIntoView({ behavior: 'smooth' });
+      if (a.hash === '#main') (t as HTMLElement).focus?.();
+    });
+
+    // Keep keyboard focus clear of the fixed bars. Some browsers ignore
+    // scroll-padding when they scroll a focused element (e.g. <summary>) into view.
+    const hudEl = document.querySelector('.hud');
+    const scrubEl = document.querySelector('.scrub');
+    document.addEventListener('focusin', (e) => {
+      const el = e.target as Element;
+      if (!el?.getBoundingClientRect || el.closest('.hud, .scrub') || el.id === 'main') return;
+      requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const top = hudEl ? hudEl.getBoundingClientRect().bottom : 0;
+        const bottom = scrubEl ? scrubEl.getBoundingClientRect().top : innerHeight;
+        const gap = 12;
+        if (r.bottom > bottom - gap) scrollBy({ top: r.bottom - bottom + gap, behavior: 'instant' as ScrollBehavior });
+        else if (r.top < top + gap) scrollBy({ top: r.top - top - gap, behavior: 'instant' as ScrollBehavior });
+      });
+    });
+
+    // A deep link (#build) must land on its chapter even after web fonts change the layout.
+    if (location.hash.length > 1) {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) document.fonts.ready.then(() => requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' as ScrollBehavior })));
+    }
+
+    // Current chapter in the scrubber
+    const links = new Map<string, HTMLElement>();
+    document.querySelectorAll<HTMLElement>('[data-chapter-link]').forEach((a) => links.set(a.dataset.chapterLink!, a));
+    if (links.size && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((list) => {
+        for (const e of list) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          links.get(e.target.id)?.setAttribute('aria-current', 'step');
+        }
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      links.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+    }
+  </script>
+</body>
+</html>

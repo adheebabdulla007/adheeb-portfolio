@@ -23,3 +23,35 @@ jobs:
           npx astro preview --port 4321 &
           for i in $(seq 30); do curl -sf http://localhost:4321/adheeb-portfolio/ >/dev/null && break; sleep 1; done
           npm run test:browser
+
+  e2e:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Devices, clicks, keyboard, no-JS and reduced motion on ${{ matrix.browser }}
+        env:
+          BROWSER: ${{ matrix.browser }}
+          SHOTS: qa-shots
+        run: |
+          npx astro preview --port 4321 &
+          for i in $(seq 30); do curl -sf http://localhost:4321/adheeb-portfolio/ >/dev/null && break; sleep 1; done
+          npm run test:e2e
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ matrix.browser }}
+          path: qa-shots
+          if-no-files-found: ignore

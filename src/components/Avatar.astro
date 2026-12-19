@@ -1,0 +1,49 @@
+---
+// Portrait drawn in C# code, with a speech bubble. The still image shows until the canvas version is ready.
+const lines = [
+  'Hi, I’m Adheeb. I build software in C# and .NET.',
+  'I was the sole developer of the internal app for our first GCC client.',
+  'I owned it end to end: 130K+ vouchers, 14 locations, live.',
+  'I’m based in Dubai.',
+];
+---
+<figure class="avatar" data-avatar>
+  <div class="avatar-stage" data-avatar-stage>
+    <img class="avatar-poster" src={`${import.meta.env.BASE_URL}avatar-poster.webp`} width="700" height="771" decoding="async"
+      alt="Portrait of Adheeb drawn with lines of C# code" />
+  </div>
+  <button class="avatar-hit" type="button" data-avatar-hit aria-label="Next line from Adheeb"></button>
+  <figcaption class="bubble" aria-live="polite" data-avatar-bubble data-lines={JSON.stringify(lines)}>{lines[0]}</figcaption>
+  <p class="avatar-hint mono" aria-hidden="true">Tap the portrait</p>
+</figure>
+
+<script>
+  const fig = document.querySelector<HTMLElement>('[data-avatar]');
+  if (fig) {
+    const stage = fig.querySelector<HTMLElement>('[data-avatar-stage]')!;
+    const bubble = fig.querySelector<HTMLElement>('[data-avatar-bubble]')!;
+    const hit = fig.querySelector<HTMLButtonElement>('[data-avatar-hit]')!;
+    const lines: string[] = JSON.parse(bubble.dataset.lines || '[]');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0;
+    let avatar: { nod: (line: number) => void } | null = null;
+
+    hit.addEventListener('click', () => {
+      i = (i + 1) % lines.length;
+      bubble.textContent = lines[i];
+      bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
+      avatar?.nod(i);
+    });
+
+    // Draw the code portrait once it is near the screen and the browser is idle.
+    const load = () => import('../scripts/avatar').then(({ mountAvatar }) => {
+      avatar = mountAvatar(stage, { still });
+      if (avatar) fig.classList.add('is-3d');
+    }).catch(() => {});
+    const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 200));
+    const io = new IntersectionObserver((list) => {
+      if (list.some((e) => e.isIntersecting)) { io.disconnect(); idle(load); }
+    }, { rootMargin: '200px' });
+    io.observe(fig);
+  }
+</script>

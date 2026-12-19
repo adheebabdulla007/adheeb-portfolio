@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const axeSource = await readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
 const origin = process.env.PREVIEW_URL ?? 'http://localhost:4321/adheeb-portfolio/';
-const paths = ['', 'work/gcc-onboarding/', 'work/jewellery-erp/', 'work/pursuit/', 'work/speech-ai/', '404/'];
+const paths = ['', 'work/gcc-onboarding/', 'work/pursuit/', '404/'];
 const viewports = [[320, 640], [390, 844], [768, 1024], [1366, 768], [1920, 1080]];
 
 await mkdir('qa', { recursive: true });
