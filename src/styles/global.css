@@ -268,30 +268,10 @@ body[data-bottom='light'] .scrub-bar i { background: #855f12; }
 .portrait.is-live .portrait-still { opacity: 0; }
 .portrait-hit { position: absolute; inset: 0; background: transparent; border: 0; cursor: pointer; border-radius: 50% 50% 4px 4px / 40% 40% 4px 4px; }
 .portrait-hit:focus-visible { outline-offset: 4px; }
+/* The magnifier draws its own caret, so the system cursor would only cover the code. */
+@media (hover: hover) and (pointer: fine) { .portrait.is-live .portrait-hit { cursor: none; } }
 .portrait-hint { position: absolute; top: 0.75rem; right: 0.9rem; margin: 0; color: var(--dim); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; pointer-events: none; }
 
-/* Editor view over the portrait, in Visual Studio's dark theme */
-.code-lens {
-  position: absolute; left: 0; top: 0; z-index: 2; width: min(26rem, 94%); pointer-events: none;
-  background: #1e1e1e; border: 1px solid #3c3c3c; border-radius: 4px; box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
-  opacity: 0; transition: opacity 0.15s; overflow: hidden;
-}
-.code-lens.on { opacity: 1; }
-.code-lens-tab { margin: 0; padding: 0.35rem 0.75rem; font-size: 0.6875rem; color: #d4d4d4; background: #2d2d2d; border-bottom: 1px solid #007acc; width: max-content; }
-.code-lens pre { margin: 0; padding: 0.5rem 0; font: 400 0.6875rem/1.55 var(--mono); color: #dcdcdc; overflow: hidden; }
-.code-lens .ln { display: block; padding-right: 0.75rem; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
-.code-lens .ln.cur { background: #282828; box-shadow: inset 2px 0 #007acc; }
-.code-lens .ln i { display: inline-block; width: 2.6em; padding-right: 0.9em; text-align: right; font-style: normal; color: #858585; }
-.code-lens .ln.cur i { color: #c6c6c6; }
-.code-lens b { font-weight: 400; }
-.code-lens .kw { color: #569cd6; }
-.code-lens .kc { color: #c586c0; }
-.code-lens .ty { color: #4ec9b0; }
-.code-lens .me { color: #dcdcaa; }
-.code-lens .st { color: #d69d85; }
-.code-lens .nu { color: #b5cea8; }
-.code-lens .cm { color: #6a9955; }
-@media (prefers-reduced-motion: reduce) { .code-lens { transition: none; } }
 .bubble {
   position: absolute; left: 50%; bottom: -1.25rem; transform: translateX(-50%); width: max-content; max-width: min(92%, 22rem);
   background: var(--white); color: var(--black); padding: 0.7rem 0.95rem; font: 500 0.9rem/1.4 var(--body); border-radius: 2px; text-align: center;

@@ -1,16 +1,17 @@
 // Code portrait: Adheeb's face drawn with C#. Each character's brightness comes from a tone
-// grid made offline from a photo (only the grid ships, never the photo). Hovering opens a
-// small editor view with the real, highlighted source under the pointer. Plain 2D canvas.
+// grid made offline from a photo (only the grid ships, never the photo). Hovering shows a
+// round magnifier at the pointer with the real source, highlighted as in Visual Studio's dark
+// theme. Plain 2D canvas.
 import tones from '../data/portrait-tones.json';
 import source from '../data/portrait-code.cs?raw';
-import { highlight } from './csharp-highlight';
+import { tokenize, VS_DARK } from './csharp-highlight';
 
 export type Portrait = { scan: () => void; destroy: () => void };
 
 const WARM = '239,230,214';
 const GOLD = '217,166,72';
 const SCRAMBLE = '{}()<>=;:.,_+-*/&|!?#$%[]';
-const LENS_LINES = 9;
+const LENS_GROW_MS = 140;
 
 function decode(b64: string) {
   const bin = atob(b64);
@@ -19,25 +20,16 @@ function decode(b64: string) {
   return out;
 }
 
-// The source as one stream (indentation dropped, lines joined by a space), plus the source
-// line each stream character came from, so a cell can be traced back to its line.
-function streamOf(src: string) {
-  const lines = src.replace(/\r/g, '').split('\n');
-  let stream = '';
-  const lineAt: number[] = [];
-  lines.forEach((raw, i) => {
-    const t = raw.trim();
-    if (!t) return;
-    const s = (stream ? ' ' : '') + t;
-    stream += s;
-    for (let k = 0; k < s.length; k++) lineAt.push(i);
-  });
-  return { lines, stream, lineAt };
+// The source lines, and the same source as one stream (indentation dropped, lines joined by a
+// space) for the glyphs that draw the face.
+function sourceOf(src: string) {
+  const lines = src.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
+  const stream = lines.map((l) => l.trim()).filter(Boolean).join(' ');
+  return { lines, stream };
 }
 
 export function mountPortrait(
   host: HTMLElement,
-  lens: HTMLElement | null,
   opts: { still: boolean },
 ): Portrait | null {
   const canvas = document.createElement('canvas');
@@ -48,7 +40,9 @@ export function mountPortrait(
   canvas.setAttribute('aria-hidden', 'true');
   host.appendChild(canvas);
 
-  const { lines, stream, lineAt } = streamOf(source);
+  const { lines, stream } = sourceOf(source);
+  const tokens = lines.map(tokenize);
+  const longest = Math.max(...lines.map((l) => l.length));
   const vals = decode(tones.d);
   const { cols, rows, cell } = tones;
   type Cell = { c: number; r: number; k: number; ch: string; a: number };
@@ -63,7 +57,11 @@ export function mountPortrait(
   }
 
   let w = 0, h = 0, dpr = 1, cw = 1, ch = 1, fs = 10, ox = 0, oy = 0;
-  const font = () => `700 ${fs}px "JetBrains Mono Variable", ui-monospace, monospace`;
+  const MONO = '"JetBrains Mono Variable", ui-monospace, monospace';
+  const font = () => `700 ${fs}px ${MONO}`;
+  // Magnifier: radius, and the editor font inside it.
+  let lr = 64, lfs = 12, lcw = 7.2, llh = 18;
+  const lensFont = () => `400 ${lfs}px ${MONO}`;
 
   const layout = () => {
     w = host.clientWidth; h = host.clientHeight;
@@ -90,13 +88,85 @@ export function mountPortrait(
       for (const q of cells) if (q.ch !== ' ' && Math.ceil(q.a * levels) === lv) b.fillText(q.ch, ox + q.c * cw, oy + q.r * ch);
     }
     b.globalAlpha = 1;
+    lr = Math.round(Math.min(100, Math.max(58, w * 0.18)));
+    lfs = w < 340 ? 11 : 12;
+    b.font = lensFont();
+    lcw = b.measureText('M').width;
+    llh = Math.round(lfs * 1.5);
     return true;
   };
 
   const ptr = { x: 0, y: 0, on: false };
-  let scanAt = -1;
+  let scanAt = -1, lensAt = -1;
   const SCAN_MS = 1100;
 
+  // The pointer is over the drawn grid, not the empty margin around it.
+  const overGrid = () => ptr.on && ptr.x >= ox && ptr.x <= ox + cols * cw && ptr.y >= oy && ptr.y <= oy + rows * ch;
+
+  // The magnifier treats the source as one editor page stretched over the portrait: top to
+  // bottom runs through every line, left to right across the line width. So moving the pointer
+  // scrolls the page smoothly under the lens.
+  const drawLens = (now: number) => {
+    const grow = opts.still || lensAt < 0 ? 1 : Math.min(1, (now - lensAt) / LENS_GROW_MS);
+    const R = Math.max(1, lr * (1 - Math.pow(1 - grow, 3)));
+    const ty = (ptr.y - oy) / (rows * ch), tx = (ptr.x - ox) / (cols * cw);
+    const line = ty * (lines.length - 1);
+    const col = 4 + tx * Math.max(0, longest - 12);
+    const cur = Math.round(line);
+    const x0 = ptr.x - col * lcw;
+    const yOf = (i: number) => ptr.y + (i - line) * llh - llh / 2;
+
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,0.55)';
+    g.shadowBlur = 22;
+    g.shadowOffsetY = 6;
+    g.beginPath();
+    g.arc(ptr.x, ptr.y, R, 0, Math.PI * 2);
+    g.fillStyle = VS_DARK.background;
+    g.fill();
+    g.restore();
+
+    g.save();
+    g.beginPath();
+    g.arc(ptr.x, ptr.y, R, 0, Math.PI * 2);
+    g.clip();
+    g.fillStyle = VS_DARK.currentLine;
+    g.fillRect(ptr.x - R, yOf(cur), R * 2, llh);
+    g.font = lensFont();
+    g.textBaseline = 'middle';
+    const first = Math.max(0, Math.floor(line - R / llh) - 1);
+    const last = Math.min(lines.length - 1, Math.ceil(line + R / llh) + 1);
+    for (let i = first; i <= last; i++) {
+      const y = yOf(i) + llh / 2;
+      g.textAlign = 'right';
+      g.fillStyle = i === cur ? '#c6c6c6' : VS_DARK.lineNumber;
+      g.fillText(String(i + 1), x0 - lcw * 1.5, y);
+      g.textAlign = 'left';
+      let x = x0;
+      for (const t of tokens[i]) {
+        if (t.text.trim()) {
+          g.fillStyle = t.color;
+          g.fillText(t.text, x, y);
+        }
+        x += t.text.length * lcw;
+      }
+    }
+    // Editor caret at the pointer.
+    g.fillStyle = '#aeafad';
+    g.fillRect(Math.round(ptr.x), yOf(cur) + 2, 1, llh - 4);
+    g.restore();
+
+    g.beginPath();
+    g.arc(ptr.x, ptr.y, Math.max(0.5, R - 0.5), 0, Math.PI * 2);
+    g.strokeStyle = `rgba(${GOLD},0.55)`;
+    g.lineWidth = 1;
+    g.stroke();
+
+    host.dataset.lensLine = String(cur + 1);
+    return grow < 1;
+  };
+
+  // Returns true while something is still animating.
   const draw = (now: number) => {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, canvas.width, canvas.height);
@@ -104,18 +174,7 @@ export function mountPortrait(
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.font = font();
     g.textBaseline = 'top';
-    if (ptr.on) {
-      // Gold glow on the characters under the pointer.
-      const R = Math.max(36, w * 0.12);
-      for (const q of cells) {
-        const dx = ox + q.c * cw - ptr.x, dy = oy + q.r * ch - ptr.y;
-        if (Math.abs(dx) > R || Math.abs(dy) > R) continue;
-        const f = 1 - Math.hypot(dx, dy) / R;
-        if (f <= 0 || q.ch === ' ') continue;
-        g.fillStyle = `rgba(${GOLD},${Math.min(1, (0.35 + q.a) * f * 1.4)})`;
-        g.fillText(q.ch, ox + q.c * cw, oy + q.r * ch);
-      }
-    }
+    let busy = false;
     if (scanAt >= 0) {
       // Scan after a tap: a band moves down, re-typing the characters it passes.
       const p = (now - scanAt) / SCAN_MS;
@@ -128,41 +187,32 @@ export function mountPortrait(
         g.fillStyle = `rgba(${GOLD},${Math.min(1, 0.25 + q.a + f * 0.6)})`;
         g.fillText(glyph, ox + q.c * cw, y);
       }
+      busy = true;
     }
-  };
-
-  // Editor view: the real source lines around the character under the pointer.
-  const pre = lens?.querySelector('pre');
-  let shownLine = -1;
-  const showLens = () => {
-    if (!lens || !pre) return;
-    const c = Math.floor((ptr.x - ox) / cw), r = Math.floor((ptr.y - oy) / ch);
-    const inside = ptr.on && c >= 0 && c < cols && r >= 0 && r < rows && vals[r * cols + c] > 0;
-    if (!inside) { lens.classList.remove('on'); return; }
-    const line = lineAt[(r * cols + c) % stream.length];
-    if (line !== shownLine) {
-      shownLine = line;
-      const start = Math.max(0, Math.min(lines.length - LENS_LINES, line - Math.floor(LENS_LINES / 2)));
-      pre.innerHTML = lines.slice(start, start + LENS_LINES)
-        .map((text, i) => `<span class="ln${start + i === line ? ' cur' : ''}"><i>${start + i + 1}</i>${highlight(text) || ' '}</span>`)
-        .join('');
-    }
-    // Sit beside the pointer, inside the stage.
-    const lw = lens.offsetWidth, lh = lens.offsetHeight;
-    const right = ptr.x + 18 + lw <= w;
-    const x = right ? ptr.x + 18 : Math.max(0, ptr.x - 18 - lw);
-    const y = Math.max(0, Math.min(h - lh, ptr.y - lh / 2));
-    lens.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-    lens.classList.add('on');
+    const on = overGrid();
+    if (on) {
+      if (lensAt < 0) lensAt = now;
+      // A soft gold halo on the characters just around the lens.
+      const R = lr * 1.5;
+      for (const q of cells) {
+        const dx = ox + q.c * cw - ptr.x, dy = oy + q.r * ch - ptr.y;
+        if (Math.abs(dx) > R || Math.abs(dy) > R || q.ch === ' ') continue;
+        const f = 1 - Math.hypot(dx, dy) / R;
+        if (f <= 0) continue;
+        g.fillStyle = `rgba(${GOLD},${Math.min(1, (0.35 + q.a) * f * 1.4)})`;
+        g.fillText(q.ch, ox + q.c * cw, oy + q.r * ch);
+      }
+      busy = drawLens(now) || busy;
+    } else lensAt = -1;
+    host.dataset.lens = on ? 'on' : 'off';
+    return busy;
   };
 
   let raf = 0, visible = true;
   const frame = (now: number) => {
     raf = 0;
     if (scanAt >= 0 && now - scanAt > SCAN_MS) scanAt = -1;
-    draw(now);
-    showLens();
-    if (scanAt >= 0 && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    if (draw(now) && visible && !document.hidden) raf = requestAnimationFrame(frame);
   };
   const paint = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
@@ -174,13 +224,13 @@ export function mountPortrait(
   const onLeave = () => { ptr.on = false; paint(); };
   let touchTimer = 0;
   const onDown = (e: PointerEvent) => {
-    // On touch there is no hover: show the editor view where the finger lands, briefly.
+    // On touch there is no hover: show the magnifier where the finger lands, briefly.
     if (e.pointerType === 'mouse') return;
     onMove(e);
     clearTimeout(touchTimer);
     touchTimer = window.setTimeout(onLeave, 2600);
   };
-  // Reading the code is not motion, so the editor view works with reduced motion too.
+  // Reading the code is not motion, so the magnifier works with reduced motion too.
   const area = host.parentElement ?? host;
   area.addEventListener('pointermove', onMove, { passive: true });
   area.addEventListener('pointerdown', onDown, { passive: true });

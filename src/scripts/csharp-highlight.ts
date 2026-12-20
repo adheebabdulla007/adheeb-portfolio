@@ -1,5 +1,20 @@
-// Minimal C# syntax highlighter for one line of code, using Visual Studio's dark-theme roles.
-// Returns HTML with escaped text wrapped in <b class="…"> spans.
+// Minimal C# tokenizer for one line of code, with Visual Studio's dark-theme colours.
+
+export const VS_DARK = {
+  background: '#1e1e1e',
+  currentLine: '#2a2d2e',
+  lineNumber: '#858585',
+  text: '#dcdcdc',
+  keyword: '#569cd6',
+  control: '#c586c0',
+  type: '#4ec9b0',
+  method: '#dcdcaa',
+  string: '#d69d85',
+  number: '#b5cea8',
+  comment: '#6a9955',
+} as const;
+
+export type Token = { text: string; color: string };
 
 const KEYWORDS = new Set([
   'abstract', 'as', 'async', 'await', 'base', 'bool', 'class', 'const', 'decimal', 'default', 'int', 'interface',
@@ -10,26 +25,24 @@ const CONTROL = new Set(['break', 'case', 'catch', 'continue', 'do', 'else', 'fi
 
 const TOKEN = /(\/\/.*$)|(\$?"(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?m?\b)|([A-Za-z_][A-Za-z0-9_]*)|(\s+)|(.)/g;
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const span = (cls: string, s: string) => `<b class="${cls}">${esc(s)}</b>`;
-
-export function highlight(line: string): string {
-  let out = '';
+export function tokenize(line: string): Token[] {
+  const out: Token[] = [];
   let m: RegExpExecArray | null;
   TOKEN.lastIndex = 0;
   while ((m = TOKEN.exec(line))) {
-    const [all, comment, str, num, word] = m;
-    if (comment) out += span('cm', comment);
-    else if (str) out += span('st', str);
-    else if (num) out += span('nu', num);
+    const [text, comment, str, num, word] = m;
+    let color: string = VS_DARK.text;
+    if (comment) color = VS_DARK.comment;
+    else if (str) color = VS_DARK.string;
+    else if (num) color = VS_DARK.number;
     else if (word) {
       const next = line.slice(TOKEN.lastIndex).trimStart()[0];
-      if (CONTROL.has(word)) out += span('kc', word);
-      else if (KEYWORDS.has(word)) out += span('kw', word);
-      else if (next === '(' || (next === '<' && word.endsWith('Async'))) out += span('me', word);
-      else if (/^[A-Z]/.test(word)) out += span('ty', word);
-      else out += esc(word);
-    } else out += esc(all);
+      if (CONTROL.has(word)) color = VS_DARK.control;
+      else if (KEYWORDS.has(word)) color = VS_DARK.keyword;
+      else if (next === '(' || (next === '<' && word.endsWith('Async'))) color = VS_DARK.method;
+      else if (/^[A-Z]/.test(word)) color = VS_DARK.type;
+    }
+    out.push({ text, color });
   }
   return out;
 }

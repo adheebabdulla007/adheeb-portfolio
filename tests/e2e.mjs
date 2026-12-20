@@ -108,7 +108,7 @@ for (const [name, ctxOpts] of profiles) {
 
     // Home-specific behaviour
     await page.goto(origin, { waitUntil: 'networkidle' });
-    // Portrait: the live canvas replaces the still image, hover shows readable code, taps change the bubble.
+    // Portrait: the live canvas replaces the still image, hover shows the code magnifier, taps change the bubble.
     await page.evaluate(() => document.querySelector('[data-portrait]').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForFunction(() => document.querySelector('[data-portrait]').classList.contains('is-live'), null, { timeout: 5000 })
       .catch(() => fail(tag, 'portrait did not go live'));
@@ -121,11 +121,11 @@ for (const [name, ctxOpts] of profiles) {
     if (!ctxOpts.hasTouch) {
       await page.mouse.move(pv.x + pv.w * 0.5, pv.y + pv.h * 0.4);
       await page.waitForTimeout(300);
-      const code = await page.evaluate(() => {
-        const l = document.querySelector('[data-code-lens]');
-        return { on: l.classList.contains('on'), text: l.querySelector('pre').textContent, cur: !!l.querySelector('.ln.cur') };
+      const lens = await page.evaluate(() => {
+        const st = document.querySelector('[data-portrait-stage]');
+        return { on: st.dataset.lens, line: Number(st.dataset.lensLine) };
       });
-      if (!code.on || !code.cur || !/[;{}(]/.test(code.text)) fail(tag, 'hovering the portrait did not show the code view');
+      if (lens.on !== 'on' || !(lens.line > 0)) fail(tag, 'hovering the portrait did not show the code magnifier');
       await page.mouse.move(1, 1);
     }
     await page.click('[data-portrait-hit]');
