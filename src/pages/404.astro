@@ -1,12 +1,12 @@
 ---
-import Film from '../layouts/Film.astro';
+import Base from '../layouts/Base.astro';
 const base = import.meta.env.BASE_URL;
 ---
-<Film title="Scene not found" description="This page does not exist. Go back to the start of Adheeb Abdulla's career story, a software engineer working in .NET in Dubai.">
+<Base title="Scene not found" description="This page does not exist. Go back to the start of Adheeb Abdulla's career story, a software engineer working in .NET in Dubai.">
   <section class="cut-head wrap">
     <p class="num">Error 404</p>
     <h1>Scene not found</h1>
     <p class="lede">This page doesn’t exist.</p>
     <div class="btns"><a class="btn solid" href={base}>Back to the start</a></div>
   </section>
-</Film>
+</Base>

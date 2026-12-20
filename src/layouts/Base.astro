@@ -2,7 +2,7 @@
 import '@fontsource-variable/oswald';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
-import '../styles/film.css';
+import '../styles/global.css';
 import { me, chapters } from '../data/me';
 
 interface Props { title?: string; description?: string; home?: boolean; }
@@ -102,7 +102,7 @@ const credits = home ? '#credits' : `${base}#credits`;
     // Timecode and progress bar, driven by scroll. The top bar takes the tone (dark or light) of what is under it.
     const tc = document.querySelector<HTMLElement>('[data-timecode]');
     const bar = document.querySelector<HTMLElement>('[data-progress]');
-    const RUNTIME = 26 * 60 + 40; // seconds of "film"
+    const RUNTIME = 26 * 60 + 40; // total runtime shown in the timecode, in seconds
     const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
     const toned = [...document.querySelectorAll<HTMLElement>('.tone-light, .tone-dark')];
     const pending = () => document.querySelectorAll<HTMLElement>('.rv:not(.in)');

@@ -1,0 +1,60 @@
+---
+// Code portrait with a speech bubble. The still image shows until the live canvas is ready,
+// and stays if JavaScript is off.
+const base = import.meta.env.BASE_URL;
+const lines = [
+  'Hi, I’m Adheeb. I build software in C# and .NET.',
+  'I was the sole developer of the internal application for the company’s first GCC client.',
+  'I owned it from first analysis to go-live: 130K+ vouchers, 14 locations.',
+  'I’m based in Dubai.',
+];
+---
+<figure class="portrait" data-portrait>
+  <div class="portrait-stage" data-portrait-stage>
+    <img class="portrait-still" src={`${base}images/portrait.webp`} width="700" height="771" decoding="async"
+      alt="Portrait of Adheeb drawn with lines of C# code" />
+  </div>
+  <div class="code-lens" data-code-lens aria-hidden="true">
+    <p class="code-lens-tab mono">BranchImporter.cs</p>
+    <pre></pre>
+  </div>
+  <button class="portrait-hit" type="button" data-portrait-hit aria-label="Next line from Adheeb"></button>
+  <figcaption class="bubble" aria-live="polite" data-portrait-bubble data-lines={JSON.stringify(lines)}>{lines[0]}</figcaption>
+  <p class="portrait-hint mono" aria-hidden="true">Hover to read the code</p>
+</figure>
+
+<script>
+  import type { Portrait } from '../scripts/portrait';
+
+  const fig = document.querySelector<HTMLElement>('[data-portrait]');
+  if (fig) {
+    const stage = fig.querySelector<HTMLElement>('[data-portrait-stage]')!;
+    const lens = fig.querySelector<HTMLElement>('[data-code-lens]');
+    const bubble = fig.querySelector<HTMLElement>('[data-portrait-bubble]')!;
+    const hit = fig.querySelector<HTMLButtonElement>('[data-portrait-hit]')!;
+    const hint = fig.querySelector<HTMLElement>('.portrait-hint')!;
+    const lines: string[] = JSON.parse(bubble.dataset.lines || '[]');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (matchMedia('(hover: none)').matches) hint.textContent = 'Tap to read the code';
+    let i = 0;
+    let portrait: Portrait | null = null;
+
+    hit.addEventListener('click', () => {
+      i = (i + 1) % lines.length;
+      bubble.textContent = lines[i];
+      bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
+      portrait?.scan();
+    });
+
+    // Draw the live portrait once it is near the screen and the browser is idle.
+    const load = () => import('../scripts/portrait').then(({ mountPortrait }) => {
+      portrait = mountPortrait(stage, lens, { still });
+      if (portrait) fig.classList.add('is-live');
+    }).catch(() => {});
+    const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 200));
+    const io = new IntersectionObserver((list) => {
+      if (list.some((e) => e.isIntersecting)) { io.disconnect(); idle(load); }
+    }, { rootMargin: '200px' });
+    io.observe(fig);
+  }
+</script>

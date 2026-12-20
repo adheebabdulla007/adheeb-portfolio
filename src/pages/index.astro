@@ -1,6 +1,7 @@
 ---
-import Film from '../layouts/Film.astro';
-import Avatar from '../components/Avatar.astro';
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import Award from '../components/Award.astro';
 import { me, chapters } from '../data/me';
 
 const base = import.meta.env.BASE_URL;
@@ -78,7 +79,7 @@ const applicants = [
   { t: 'A', name: 'Applicant 5', job: 'Backend Developer' },
 ];
 ---
-<Film home>
+<Base home>
   <!-- HERO -->
   <section class="hero tone-dark" aria-labelledby="name">
     <div class="wrap hero-grid">
@@ -86,7 +87,8 @@ const applicants = [
         <p class="mono gold rv">A career in four chapters</p>
         <h1 id="name" class="rv d1"><span>Adheeb</span><span>Abdulla</span></h1>
         <p class="hero-role rv d2"><b>Software engineer · .NET</b><span class="mono dim">Dubai</span></p>
-        <p class="hero-lede rv d2">I build business software in C# and SQL Server. When the company expanded into the GCC, I owned the internal application that brought its first GCC client onto our jewellery ERP, as the sole developer.</p>
+        <p class="hero-lede rv d2">I build business software in C# and SQL Server. When the company expanded into the GCC, I owned the internal application that brought its first GCC client onto the company’s jewellery ERP, as the sole developer.</p>
+        <a class="hero-award rv d2" href="#award"><span class="mono">May 2026</span>Best Developer of the Month</a>
         <dl class="hero-figs rv d3">
           <div><dt>Vouchers</dt><dd>130K+</dd></div>
           <div><dt>Locations</dt><dd>14</dd></div>
@@ -97,7 +99,7 @@ const applicants = [
           <a class="btn" href="#credits">Contact</a>
         </div>
       </div>
-      <Avatar />
+      <Portrait />
     </div>
   </section>
 
@@ -112,7 +114,7 @@ const applicants = [
 
     <div class="wrap scene split">
       <div class="subs">
-        <p class="sub rv">In January 2026 the company signed its first client in the GCC, a jewellery retailer with a head office and branches. I was given full responsibility for bringing them onto our ERP.</p>
+        <p class="sub rv">In January 2026 I was assigned the project: bring the company’s first GCC client, a jewellery retailer with a head office and branches, onto the ERP. It was my first year as a developer, and the work was mine from the first analysis to go-live.</p>
         <p class="sub rv">Their records sat in an undocumented database. I designed, built and ran the internal application that brought their full history across, as the only developer on it.</p>
       </div>
       <div class="figs rv">
@@ -132,7 +134,7 @@ const applicants = [
         <div class="flow-track" aria-hidden="true">
           <span class="db-label">Client DB</span>
           <div class="flow-line">
-            {pipeline.map((p, i) => <i class="dot" data-dot={i}></i>)}
+            {pipeline.map((_, i) => <i class="dot" data-dot={i}></i>)}
             {Array.from({ length: 6 }, (_, i) => <b class="tok" style={`--i:${i}`}></b>)}
           </div>
           <span class="db-label gold">ERP</span>
@@ -179,10 +181,10 @@ const applicants = [
         {growth.map((g, i) => <li class={i === growth.length - 1 ? 'end' : ''}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{g}</li>)}
       </ol>
       <div class="outcome rv">
-        <p class="sub">The client went live on our ERP with the current year (Jan – Aug 2026) and its transaction history.</p>
-        <div class="award"><span class="mono gold">May 2026</span><b>Best Developer of the Month</b></div>
+        <p class="sub">The client went live on the ERP with the current year (Jan – Aug 2026) and its transaction history.</p>
       </div>
       <div class="btns rv"><a class="btn solid" href={`${base}work/gcc-onboarding/`}>Read the full case study</a></div>
+      <Award />
     </div>
   </section>
 
@@ -295,7 +297,7 @@ const applicants = [
       <span class="card-tc mono" aria-hidden="true">{ch.now.tc}</span>
       <p class="num rv">Chapter {ch.now.n}</p>
       <h2 id="h-now" class="rv d1">{ch.now.title}</h2>
-      <div class="lt rv d2"><b>Dubai</b><span>Next chapter</span></div>
+      <div class="lt rv d2"><b>Dubai</b><span>Software engineer · .NET</span></div>
     </div>
     <div class="wrap scene">
       <div class="subs narrow" style="margin-inline:0">
@@ -304,7 +306,6 @@ const applicants = [
     </div>
 
     <div class="wrap short" id="short" aria-labelledby="h-short">
-      <p class="mono gold">For recruiters</p>
       <h2 id="h-short">The one-minute version</h2>
       <dl class="facts">
         <div><dt>Role</dt><dd>Software engineer, .NET. Open to Software Engineer, .NET Developer and Technical Consultant roles.</dd></div>
@@ -322,7 +323,7 @@ const applicants = [
   <section class="credits tone-dark fade-top" id="credits" aria-labelledby="h-credits" style={`--from:${LIGHT}`}>
     <div class="wrap">
       <p class="kick">End credits</p>
-      <h2 id="h-credits">Written and built by<br />Adheeb Abdulla</h2>
+      <h2 id="h-credits">Let’s talk</h2>
       <dl class="roll">
         <div><dt>Languages</dt><dd>C# · T-SQL · TypeScript</dd></div>
         <div><dt>Frameworks</dt><dd>.NET · ASP.NET Core · EF Core · WPF · React</dd></div>
@@ -330,7 +331,6 @@ const applicants = [
         <div><dt>Testing</dt><dd>xUnit · Testcontainers · Playwright · FlaUI</dd></div>
       </dl>
       <div class="contact">
-        <p class="mono dim">Get in touch</p>
         <a class="big" href={me.tel}>{me.phone}</a>
         <a class="big mail" href={`mailto:${me.email}`}>{me.email.split('@')[0]}@<wbr />{me.email.split('@')[1]}</a>
         <div class="btns">
@@ -343,7 +343,7 @@ const applicants = [
       <p class="fin">End</p>
     </div>
   </section>
-</Film>
+</Base>
 
 <script>
   // Chapter 1: stage tabs (arrow keys move between tabs).

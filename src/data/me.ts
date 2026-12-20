@@ -16,7 +16,7 @@ export const me = {
     'Adheeb Abdulla, software engineer in Dubai working in C# and .NET. Built and owned the application that moved a GCC jewellery retailer’s history into a new ERP: 130K+ vouchers, 14 locations.',
 };
 
-/** Chapters, most important first. `tone` alternates dark and light. `tc` is the film timecode on the title card. */
+/** Chapters, most important first. `tone` alternates dark and light. `tc` is the timecode shown on the title card. */
 export const chapters = [
   { id: 'gcc', n: '01', title: 'The first GCC client', tone: 'dark', tc: '00:01:12' },
   { id: 'product', n: '02', title: 'The product', tone: 'light', tc: '00:09:40' },

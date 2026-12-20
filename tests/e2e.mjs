@@ -108,23 +108,35 @@ for (const [name, ctxOpts] of profiles) {
 
     // Home-specific behaviour
     await page.goto(origin, { waitUntil: 'networkidle' });
-    // Avatar: 3D model or poster is visible, and the bubble answers taps.
-    await page.evaluate(() => document.querySelector('[data-avatar]').scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await page.waitForTimeout(2500);
-    const av = await page.evaluate(() => {
-      const f = document.querySelector('[data-avatar]');
+    // Portrait: the live canvas replaces the still image, hover shows readable code, taps change the bubble.
+    await page.evaluate(() => document.querySelector('[data-portrait]').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForFunction(() => document.querySelector('[data-portrait]').classList.contains('is-live'), null, { timeout: 5000 })
+      .catch(() => fail(tag, 'portrait did not go live'));
+    const pv = await page.evaluate(() => {
+      const f = document.querySelector('[data-portrait]');
       const r = f.getBoundingClientRect();
-      return { is3d: f.classList.contains('is-3d'), canvas: !!f.querySelector('canvas'), w: r.width, h: r.height, bubble: f.querySelector('[data-avatar-bubble]').textContent };
+      return { w: r.width, h: r.height, x: r.left, y: r.top, bubble: f.querySelector('[data-portrait-bubble]').textContent };
     });
-    if (av.w < 150 || av.h < 150) fail(tag, `avatar too small: ${av.w}x${av.h}`);
-    if (!av.is3d) {
-      // Headless Firefox and WebKit may have no WebGL; the poster fallback is then the expected result.
-      if (engine === chromium) fail(tag, 'avatar fell back to the poster');
-      else if (!(await page.isVisible('.avatar-poster'))) fail(tag, 'no avatar and no poster');
+    if (pv.w < 150 || pv.h < 150) fail(tag, `portrait too small: ${pv.w}x${pv.h}`);
+    if (!ctxOpts.hasTouch) {
+      await page.mouse.move(pv.x + pv.w * 0.5, pv.y + pv.h * 0.4);
+      await page.waitForTimeout(300);
+      const code = await page.evaluate(() => {
+        const l = document.querySelector('[data-code-lens]');
+        return { on: l.classList.contains('on'), text: l.querySelector('pre').textContent, cur: !!l.querySelector('.ln.cur') };
+      });
+      if (!code.on || !code.cur || !/[;{}(]/.test(code.text)) fail(tag, 'hovering the portrait did not show the code view');
+      await page.mouse.move(1, 1);
     }
-    await page.click('[data-avatar-hit]');
-    const b2 = await page.textContent('[data-avatar-bubble]');
-    if (b2 === av.bubble) fail(tag, 'avatar tap did not change the bubble');
+    await page.click('[data-portrait-hit]');
+    const b2 = await page.textContent('[data-portrait-bubble]');
+    if (b2 === pv.bubble) fail(tag, 'portrait tap did not change the bubble');
+    // Award: present, image loaded, tap makes it shine.
+    await page.evaluate(() => document.querySelector('#award').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForFunction(() => { const i = document.querySelector('#award img'); return i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 })
+      .catch(() => fail(tag, 'trophy image did not load'));
+    await page.click('[data-award]');
+    if (!(await page.evaluate(() => document.querySelector('[data-award]').classList.contains('shine')))) fail(tag, 'trophy tap did nothing');
     // Stage tabs: click and arrow keys.
     await page.click('#tab-validate');
     if (await page.isHidden('#panel-validate')) fail(tag, 'stage tab click did not show its panel');
@@ -200,14 +212,18 @@ for (const [name, opts] of [['phone', strip(devices['iPhone 13'])], ['desktop', 
   const res = await page.request.get(cv);
   if (res.status() !== 200 || !(res.headers()['content-type'] ?? '').includes('pdf')) fail(tag, `CV link ${cv} → ${res.status()} ${res.headers()['content-type']}`);
   // Extended cuts open and link back
-  for (const [btn, url] of [['#gcc a[href$="work/gcc-onboarding/"]', 'work/gcc-onboarding/'], ['#pursuit a[href$="work/pursuit/"]', 'work/pursuit/']]) {
+  for (const [chapter, url] of [['gcc', 'work/gcc-onboarding/'], ['pursuit', 'work/pursuit/']]) {
+    const btn = `#${chapter} a[href$="${url}"]`;
     await page.goto(origin, { waitUntil: 'networkidle' });
     await page.locator(btn).scrollIntoViewIfNeeded(); await page.click(btn);
     await page.waitForLoadState('networkidle');
     if (!page.url().endsWith(url)) fail(tag, `${btn} went to ${page.url()}`);
-    await page.click('text=Back to the film');
-    await page.waitForLoadState('networkidle');
-    if (page.url() !== origin) fail(tag, `back to the film went to ${page.url()}`);
+    // "Back to the story" returns to the chapter the reader came from, not the top of the page.
+    await page.click('.cut-head .back');
+    await page.waitForLoadState('networkidle'); await wait(page, 800);
+    if (page.url() !== `${origin}#${chapter}`) fail(tag, `back to the story went to ${page.url()}`);
+    const top = await page.evaluate((id) => Math.round(document.getElementById(id).getBoundingClientRect().top), chapter);
+    if (Math.abs(top) > 80) fail(tag, `back to the story landed ${top}px from #${chapter}`);
     await page.goBack(); await page.waitForLoadState('networkidle');
     if (!page.url().endsWith(url)) fail(tag, `browser back went to ${page.url()}`);
   }
@@ -257,7 +273,7 @@ for (const [name, opts] of [['phone', strip(devices['iPhone 13'])], ['desktop', 
       const scrub = document.querySelector('.scrub')?.getBoundingClientRect();
       const inChrome = a.closest('.hud, .scrub');
       const outline = getComputedStyle(a).outlineStyle;
-      return { id: a.textContent.trim().slice(0, 30) + '|' + a.getAttribute('href'), top: b.top, bottom: b.bottom, h: innerHeight,
+      return { id: a.textContent.trim().slice(0, 30) + '|' + a.getAttribute('href') + '|' + a.className, top: b.top, bottom: b.bottom, h: innerHeight,
         underHud: !inChrome && b.top < hud.bottom - 4, underScrub: !inChrome && scrub && b.bottom > scrub.top + 4, outline };
     });
     if (!f || f.id === last) break;
@@ -283,7 +299,7 @@ for (const [name, opts] of [['phone', strip(devices['iPhone 13'])], ['desktop', 
   }
   await page.goto(origin);
   if ((await page.textContent('[data-count="130"]')) !== '130K+') fail('no-js', 'figure is not final without JavaScript');
-  if (!(await page.isVisible('.avatar-poster'))) fail('no-js', 'avatar poster missing without JavaScript');
+  if (!(await page.isVisible('.portrait-still'))) fail('no-js', 'portrait still image missing without JavaScript');
   await ctx.close();
 }
 

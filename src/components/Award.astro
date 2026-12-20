@@ -1,0 +1,52 @@
+---
+// Best Developer of the Month. The trophy is cut out from Adheeb's own photo of it.
+// The trophy tilts toward the pointer with a moving light; a tap or Enter makes the diamond flash.
+import { Image, getImage } from 'astro:assets';
+import trophy from '../assets/trophy.png';
+
+const mask = await getImage({ src: trophy, width: 480, format: 'webp' });
+---
+<div class="award rv" id="award">
+  <button class="award-stage" type="button" data-award aria-label="Make the trophy shine" style={`--mask:url(${mask.src})`}>
+    <span class="award-glow" aria-hidden="true"></span>
+    <span class="award-tilt" data-award-tilt>
+      <Image src={trophy} widths={[240, 480, 720]} sizes="(max-width: 56rem) 40vw, 12rem" format="webp"
+        alt="Best Developer of the Month trophy: a black crown with a crystal diamond on top" loading="lazy" />
+      <span class="award-sheen" aria-hidden="true"></span>
+    </span>
+    <span class="award-flash" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </button>
+  <div class="award-text">
+    <p class="kick">Recognition</p>
+    <h3>Best Developer of the Month</h3>
+    <p class="award-date mono">May 2026</p>
+    <p class="dim">Awarded in May 2026, while I was building the application for the GCC client.</p>
+  </div>
+</div>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-award]');
+  const tilt = stage?.querySelector<HTMLElement>('[data-award-tilt]');
+  if (stage && tilt) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+    const set = (x: number, y: number) => {
+      stage.style.setProperty('--rx', `${(-y * 8).toFixed(2)}deg`);
+      stage.style.setProperty('--ry', `${(x * 10).toFixed(2)}deg`);
+      stage.style.setProperty('--mx', `${((x + 1) * 50).toFixed(1)}%`);
+      stage.style.setProperty('--my', `${((y + 1) * 50).toFixed(1)}%`);
+    };
+    if (!still) {
+      stage.addEventListener('pointermove', (e) => {
+        const r = stage.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * 2 - 1, y = ((e.clientY - r.top) / r.height) * 2 - 1;
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => set(x, y));
+      });
+      stage.addEventListener('pointerleave', () => { cancelAnimationFrame(raf); set(0, -0.4); });
+    }
+    stage.addEventListener('click', () => {
+      stage.classList.remove('shine'); void stage.offsetWidth; stage.classList.add('shine');
+    });
+  }
+</script>
