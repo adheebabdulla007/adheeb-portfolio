@@ -22,7 +22,7 @@ const read = (f) => readFile(f, 'utf8');
 
 test('expected pages exist', () => {
   const rel = pages.map((p) => path.relative(dist, p)).sort();
-  for (const want of ['index.html', '404.html', 'work/gcc-onboarding/index.html', 'work/jewellery-erp/index.html', 'work/pursuit/index.html', 'work/speech-ai/index.html']) {
+  for (const want of ['index.html', '404.html', 'work/gcc-onboarding/index.html', 'work/pursuit/index.html']) {
     assert.ok(rel.includes(want), `missing ${want}`);
   }
 });
@@ -75,4 +75,8 @@ test('no third-party scripts or trackers', async () => {
       assert.ok(src.startsWith(prefix), `${file}: external script ${src}`);
     }
   }
+});
+
+test('no Hyper-V claim anywhere', async () => {
+  for (const file of pages) assert.ok(!/hyper-?v/i.test(await read(file)), `${file}: mentions Hyper-V`);
 });

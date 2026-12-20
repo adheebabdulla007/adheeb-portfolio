@@ -1,98 +1,64 @@
 ---
-import Project from '../../layouts/Project.astro';
-const repo = 'https://github.com/adheebabdulla007/pursuit';
+import Base from '../../layouts/Base.astro';
+import Next from '../../components/Next.astro';
+import { me } from '../../data/me';
+const base = import.meta.env.BASE_URL;
 ---
-<Project
-  slug="pursuit"
-  title="Pursuit"
-  description="Pursuit: an open-source multi-tenant job board on ASP.NET Core 10, React 19, SQL Server, Redis, RabbitMQ and Azure Blob Storage, with tenant isolation, rotating refresh tokens and a transactional outbox."
-  kicker="Independent project · Open source · Runs locally"
-  heading="Pursuit."
-  lede="A multi-tenant job board. Employers post jobs and review applications, candidates search and apply with a résumé, and administrators manage accounts. I built it to practise the parts real SaaS gets wrong."
-  tone="ink"
-  stats={[{ v: '.NET 10', l: 'ASP.NET Core API' }, { v: 'React 19', l: 'TypeScript client' }, { v: '3', l: 'browser engines in E2E tests' }, { v: '0', l: 'cross-tenant reads allowed' }]}
-  links={[{ href: repo, label: 'Source on GitHub' }, { href: `${repo}/blob/main/docs/architecture.md`, label: 'Architecture notes' }]}
-  specs={[
-    ['Type', 'Independent, open-source portfolio project. Runs locally with Docker Compose; not deployed yet.'],
-    ['Architecture', 'Clean Architecture modular monolith: Domain ← Application ← Infrastructure ← API'],
-    ['Backend', 'ASP.NET Core 10, EF Core, SQL Server, Redis, RabbitMQ, Azure Blob Storage (Azurite locally)'],
-    ['Front end', 'React 19, TypeScript, Vite'],
-    ['Testing', 'xUnit, Testcontainers on real SQL Server, component tests, Playwright in Chromium, Firefox and WebKit'],
-    ['CI', 'GitHub Actions'],
-    ['Known limits', 'Email delivery is at least once, and failed sends are not replayed. /health doesn’t check dependencies. Only login is rate limited.'],
-  ]}
->
-  <section class="band" aria-labelledby="q1">
-    <div class="wrap feature">
-      <div class="rv">
-        <p class="eyebrow">Isolation</p>
-        <h2 id="q1">One company never sees another's applicants.</h2>
-        <p>EF Core query filters scope every query to the caller's company, and service-level ownership checks back them up. The tests run against a real SQL Server in a container, not a mock.</p>
-      </div>
-      <div class="card rv">
-        <div class="flow" aria-label="Tenant isolation">
-          <div class="row"><div class="node"><b>Candidate applies</b><small>to Company A's job</small></div><span class="arr" aria-hidden="true">→</span><div class="node hot"><b>API</b><small>query filter + ownership check</small></div></div>
-          <div class="row"><div class="node ok"><b>Company A</b><small>sees the application</small></div><span class="arr" aria-hidden="true">·</span><div class="node"><b>Company B</b><small>sees nothing</small></div></div>
-        </div>
-      </div>
+<Base title="Extended cut: Pursuit" description="Extended cut of chapter 3: Pursuit, an open-source multi-tenant hiring platform Adheeb Abdulla built on ASP.NET Core (.NET 10), React, SQL Server, Redis and RabbitMQ.">
+  <header class="cut-head wrap">
+    <a class="back mono" href={`${base}#pursuit`}>← Back to the story</a>
+    <p class="num">Extended cut · Chapter 03</p>
+    <h1>Pursuit</h1>
+    <p class="lede">A multi-tenant hiring platform. Employers post jobs and review applications, candidates search and apply with a résumé, administrators manage accounts. I built it to practise multi-tenancy, session security, messaging and testing.</p>
+    <div class="btns" style="margin-top:2rem">
+      <a class="btn solid" href={me.pursuit}>Source on GitHub</a>
+      <a class="btn" href={`${me.pursuit}/blob/main/docs/architecture.md`}>Architecture notes</a>
+    </div>
+  </header>
+
+  <section class="wrap" aria-label="Production notes">
+    <dl class="specs">
+      <div><dt>Type</dt><dd>Independent, open-source project. Runs locally with Docker Compose; not deployed.</dd></div>
+      <div><dt>Architecture</dt><dd>Clean Architecture modular monolith: Domain, Application, Infrastructure, API</dd></div>
+      <div><dt>Back end</dt><dd>ASP.NET Core on .NET 10, EF Core, SQL Server, Redis, RabbitMQ, Azure Blob Storage</dd></div>
+      <div><dt>Front end</dt><dd>React, TypeScript, Vite</dd></div>
+      <div><dt>Testing</dt><dd>xUnit, Testcontainers on real SQL Server, Playwright in Chromium, Firefox and WebKit</dd></div>
+      <div><dt>Known limits</dt><dd>Email delivery is at least once. The health check doesn’t check dependencies. Only login is rate limited.</dd></div>
+    </dl>
+  </section>
+
+  <section class="cut-sec" aria-labelledby="p1">
+    <div class="wrap narrow" style="margin-inline:auto">
+      <span class="kick">Isolation</span>
+      <h2 id="p1">Tenant isolation</h2>
+      <p>EF Core query filters scope every query to the caller’s company, and ownership checks in the services back them up. The tests run against a real SQL Server in a container, not a mock.</p>
+    </div>
+  </section>
+  <section class="cut-sec" aria-labelledby="p2">
+    <div class="wrap narrow" style="margin-inline:auto">
+      <span class="kick">Sessions</span>
+      <h2 id="p2">Session security</h2>
+      <ul class="list">
+        <li>JWTs in HttpOnly cookies, with CSRF tokens and origin checks.</li>
+        <li>Refresh tokens rotate and are stored hashed. Replaying a rotated token revokes the whole session chain.</li>
+        <li>Sessions are revoked when an account is deactivated. Login is throttled.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="cut-sec" aria-labelledby="p3">
+    <div class="wrap narrow" style="margin-inline:auto">
+      <span class="kick">Messaging</span>
+      <h2 id="p3">Reliable messaging</h2>
+      <p>The event goes into an outbox table in the same SQL transaction as the application. A publisher sends it to RabbitMQ with publisher confirms, and reconnects with backoff when the broker goes down. Job search uses Redis cache-aside and falls back to SQL. Résumés sit in private Blob Storage behind time-limited links.</p>
+    </div>
+  </section>
+  <section class="cut-sec" aria-labelledby="p4">
+    <div class="wrap narrow" style="margin-inline:auto">
+      <span class="kick">Tests</span>
+      <h2 id="p4">Cross-browser tests</h2>
+      <p>Unit and integration tests passed. The Playwright run across Chromium, Firefox and WebKit found an auth-cookie defect they had missed.</p>
     </div>
   </section>
 
-  <section class="band ink" aria-labelledby="q2">
-    <div class="wrap feature flip">
-      <div class="rv">
-        <p class="eyebrow">Sessions and requests</p>
-        <h2 id="q2">Stolen tokens stop working.</h2>
-        <ul class="dots">
-          <li>JWTs in HttpOnly cookies</li>
-          <li>Rotating refresh tokens with reuse detection: replaying an old token revokes the session</li>
-          <li>Sessions revoked when an account is deactivated</li>
-          <li>CSRF tokens with origin checks, and login throttling</li>
-        </ul>
-      </div>
-      <div class="card rv">
-        <div class="flow" aria-label="Refresh token rotation">
-          <div class="row three"><div class="node"><b>Token 1</b><small>used once</small></div><div class="node"><b>Token 2</b><small>issued</small></div><div class="node hot"><b>Token 1 again</b><small>reuse detected</small></div></div>
-          <div class="row"><div class="node"><b>Attacker replay</b></div><span class="arr" aria-hidden="true">→</span><div class="node ok"><b>Session revoked</b></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="q3">
-    <div class="wrap feature">
-      <div class="rv">
-        <p class="eyebrow">Reliable messaging</p>
-        <h2 id="q3">The application and its event are saved together.</h2>
-        <p>Saving an application and announcing it used to be two separate writes. Now the event goes into an outbox table in the same SQL transaction. A publisher sends it to RabbitMQ with publisher confirms, and a consumer handles email, tracking each delivery.</p>
-      </div>
-      <div class="card rv">
-        <div class="flow" aria-label="Transactional outbox">
-          <div class="row"><div class="node"><b>React client</b></div><span class="arr" aria-hidden="true">→</span><div class="node hot"><b>ASP.NET Core API</b></div></div>
-          <div class="row"><div class="node"><b>SQL Server</b><small>application + event, one transaction</small></div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Outbox publisher</b><small>publisher confirms</small></div></div>
-          <div class="row"><div class="node"><b>RabbitMQ</b></div><span class="arr" aria-hidden="true">→</span><div class="node ok"><b>Email consumer</b><small>tracked delivery</small></div></div>
-          <div class="row"><div class="node"><b>Redis</b><small>cache</small></div><span class="arr" aria-hidden="true">·</span><div class="node"><b>Blob Storage</b><small>résumés</small></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band sand" aria-labelledby="q4">
-    <div class="wrap feature flip">
-      <div class="rv">
-        <p class="eyebrow">Operations and tests</p>
-        <h2 id="q4">Fails loudly, before users notice.</h2>
-        <ul class="dots">
-          <li>Migrations run as a separate job, not on app startup</li>
-          <li>Production configuration is validated at startup</li>
-          <li>Integration tests against real containers</li>
-          <li>Cross-browser end-to-end tests in Chromium, Firefox and WebKit</li>
-        </ul>
-      </div>
-      <div class="card rv" style="background:var(--paper)">
-        <p class="eyebrow">Why three browsers</p>
-        <p style="font-size:1.2rem">The browser tests caught an auth-cookie defect that the unit and integration tests had missed.</p>
-      </div>
-    </div>
-  </section>
-</Project>
+  <Next href={`${base}work/gcc-onboarding/`} label="Extended cut: the first GCC client" back="pursuit" />
+</Base>

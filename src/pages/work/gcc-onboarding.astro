@@ -1,16 +1,7 @@
 ---
-import Project from '../../layouts/Project.astro';
-
-const steps = [
-  { b: 'Customer creation', s: 'Automated with sample data. The first working piece.' },
-  { b: 'Sales invoices', s: 'Several business scenarios, still on sample data.' },
-  { b: 'Purchase invoices and sales returns', s: 'Extended to the other side of the counter.' },
-  { b: 'POS workflow', s: 'End-to-end point of sale on controlled data.' },
-  { b: 'Real client data', s: 'Switched from samples to the client’s own database.' },
-  { b: 'Connected workflows', s: 'Stock, schemes, vouchers and inter-branch transfers, linked.' },
-  { b: 'JSON pipeline', s: 'High-volume data serialised, then imported in one run.' },
-  { b: 'Client live', s: 'Head office and branches verified and in use.', live: true },
-];
+import Base from '../../layouts/Base.astro';
+import Next from '../../components/Next.astro';
+const base = import.meta.env.BASE_URL;
 const workflows = [
   'Sales Invoice', 'Sales Return', 'Purchase Invoice', 'Purchase Return', 'Material Issue', 'Material Receipt',
   'Scheme Generator', 'Scheme Receipt', 'Scheme redemption', 'Receipt Voucher', 'Payment Voucher', 'Journal Voucher',
@@ -18,93 +9,107 @@ const workflows = [
   'Petty Cash', 'Production', 'Consumption', 'Inter-Branch Transfer',
 ];
 ---
-<Project
-  slug="gcc-onboarding"
-  title="GCC Onboarding Platform"
-  description="Case study: the onboarding and data-migration application Adheeb Abdulla built from scratch, as sole developer, to take a GCC jewellery retailer live on Logiology's ERP."
-  kicker="Logiology Solutions · Jan – Aug 2026 · Sole developer"
-  heading="GCC Onboarding Platform."
-  lede="The company's first client in the GCC needed years of business data moved out of an undocumented database and into our ERP. I built the application that did it, from an empty project to a client running live."
-  tone="teal"
-  stats={[{ v: '130K+', l: 'vouchers onboarded' }, { v: '14', l: 'locations' }, { v: '17+', l: 'ERP modules' }, { v: '1', l: 'developer' }]}
-  specs={[
-    ['Role', 'Sole developer and owner of the application'],
-    ['Client', 'GCC jewellery retailer, head office and branches. The company’s first GCC client.'],
-    ['Period', 'January to August 2026'],
-    ['Built with', 'C#, .NET, SQL Server, T-SQL, Entity Framework, JSON serialisation, FlaUI desktop automation'],
-    ['Data', 'Current financial year, with transaction history'],
-    ['Outcome', 'Client went live on the migrated data'],
-    ['Note', 'Client name and source code are confidential, so this page uses diagrams, not screenshots.'],
-  ]}
->
-  <section class="band" aria-labelledby="s1">
-    <div class="wrap feature">
-      <div class="rv">
-        <p class="eyebrow">The problem</p>
-        <h2 id="s1">No documentation. Live shops. Every figure linked.</h2>
-        <p>The source database had no documentation. In jewellery retail, a sale isn't one row: it touches tagged stock, weights, customer savings schemes, cash, bank and VAT. Moving a record alone wasn't enough. Every linked figure had to land correctly, or the stock and account reports wouldn't match.</p>
+<Base title="Extended cut: the first GCC client" description="Extended cut of chapter 1: how Adheeb Abdulla, as sole developer and owner, built the internal application that brought the company's first GCC client onto its jewellery ERP. 130K+ vouchers, 14 locations.">
+  <header class="cut-head wrap">
+    <a class="back mono" href={`${base}#gcc`}>← Back to the story</a>
+    <p class="num">Extended cut · Chapter 01</p>
+    <h1>The first GCC client</h1>
+    <p class="lede">The company’s first client in the GCC was moving onto the company’s ERP from an undocumented database. I owned the internal application that brought their full history across, as the sole developer, from first analysis to go-live.</p>
+    <div class="figs" style="margin-top:3rem">
+      <div class="fig gold"><b>130K+</b><span>vouchers</span></div>
+      <div class="fig"><b>14</b><span>locations</span></div>
+      <div class="fig"><b>17+</b><span>transaction modules</span></div>
+      <div class="fig"><b>1</b><span>developer</span></div>
+    </div>
+  </header>
+
+  <section class="wrap" aria-label="Production notes">
+    <dl class="specs">
+      <div><dt>Role</dt><dd>Sole developer and owner of the application</dd></div>
+      <div><dt>Context</dt><dd>The company’s expansion into the GCC market</dd></div>
+      <div><dt>Client</dt><dd>A GCC jewellery retailer with a head office and branches. The company’s first GCC client.</dd></div>
+      <div><dt>Period</dt><dd>January to August 2026</dd></div>
+      <div><dt>Data</dt><dd>Current financial year (Jan – Aug 2026), transaction history included</dd></div>
+      <div><dt>Built with</dt><dd>C#, .NET, SQL Server, T-SQL, Entity Framework, JSON serialisation, FlaUI desktop automation</dd></div>
+      <div><dt>Note</dt><dd>The client name and code are confidential, so this page uses diagrams, not screenshots.</dd></div>
+    </dl>
+  </section>
+
+  <section class="cut-sec" aria-labelledby="g1">
+    <div class="wrap scene split" style="padding:0">
+      <div>
+        <span class="kick">The problem</span>
+        <h2 id="g1">An undocumented source database</h2>
+        <p>The source database had no documentation. I read its structure and data relationships directly, then mapped each part to the ERP’s schema and workflows.</p>
+        <p>In jewellery retail, one sale touches tagged stock, gold weight, customer savings schemes, cash, bank and tax. If any linked figure lands wrong, the stock and account reports stop matching. The task was to bring that history into the ERP, not leave it behind.</p>
       </div>
-      <div class="card rv">
-        <div class="flow" aria-label="Source database, through the onboarding platform, into the ERP">
-          <div class="row"><div class="node"><b>Client database</b><small>undocumented schema</small></div><span class="arr" aria-hidden="true">→</span><div class="node hot"><b>Onboarding platform</b><small>built by me</small></div></div>
-          <div class="row four"><div class="node"><b>Map</b><small>source to ERP schema</small></div><div class="node"><b>Validate</b><small>business rules</small></div><div class="node"><b>Log</b><small>every failure, traceable</small></div><div class="node"><b>Verify</b><small>stock, cash, bank</small></div></div>
-          <div class="row"><div class="node"><b>Head office + branches</b><small>inter-branch transfers</small></div><span class="arr" aria-hidden="true">→</span><div class="node ok"><b>ERP, live</b><small>client verified</small></div></div>
-        </div>
+      <div class="frame">
+        <div class="slate"><span>Diagram</span><span>The bridge</span></div>
+        <ol class="steps">
+          <li data-n="01"><div><b>Client database</b><small>Undocumented schema, read directly</small></div></li>
+          <li data-n="02"><div><b>Map</b><small>Source structures to ERP schema and workflows</small></div></li>
+          <li data-n="03"><div><b>Validate and log</b><small>Consistency checks, every failure traceable</small></div></li>
+          <li data-n="04"><div><b>Retry and reconcile</b><small>Failed records retried on their own, totals compared</small></div></li>
+          <li data-n="05"><div><b>ERP, live</b><small>Verified against stock, cash and bank reports</small></div></li>
+        </ol>
       </div>
     </div>
   </section>
 
-  <section class="band teal" aria-labelledby="s2">
-    <div class="wrap feature flip">
-      <div class="rv">
-        <p class="eyebrow">How it grew</p>
-        <h2 id="s2">From one customer record to a live client.</h2>
-        <p>I didn't start with the whole migration. I automated one workflow, proved it, then added the next. Each step ran on controlled sample data before it touched the client's real data.</p>
-      </div>
-      <ol class="path rv">
-        {steps.map((s) => <li class={s.live ? 'live' : ''}><div><b>{s.b}</b><small>{s.s}</small></div></li>)}
-      </ol>
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="s3">
+  <section class="cut-sec" aria-labelledby="g2">
     <div class="wrap">
-      <div class="rv" style="max-width:46rem">
-        <p class="eyebrow">Scope</p>
-        <h2 class="h2" id="s3">22 business workflows, reproduced.</h2>
-        <p class="lede">The platform didn't just copy tables. It replayed the client's history through the ERP's own workflows, so the migrated data behaved like data entered at the counter. It covered gold, silver, diamond, loose diamond and certified diamond items, with their rates, service rates and weights.</p>
+      <span class="kick">How it grew</span>
+      <h2 id="g2">One workflow at a time</h2>
+      <div class="narrow" style="margin:0">
+        <ol class="list">
+          <li>Customer creation, automated with sample data.</li>
+          <li>Sales invoices across several business scenarios.</li>
+          <li>Purchase invoices and sales returns.</li>
+          <li>The point-of-sale workflow, end to end, on controlled data.</li>
+          <li>The switch from sample data to the client’s real database.</li>
+          <li>Connected workflows: stock, schemes, vouchers and inter-branch transfers, linked so they behave as one system.</li>
+          <li>A JSON pipeline for high volumes, working toward one run from source to ERP.</li>
+        </ol>
       </div>
-      <ul class="cloud rv" aria-label="Workflows covered">{workflows.map((w) => <li>{w}</li>)}</ul>
     </div>
   </section>
 
-  <section class="band sand" aria-labelledby="s4">
-    <div class="wrap feature">
-      <div class="rv">
-        <p class="eyebrow">Engineering</p>
-        <h2 id="s4">Built to be run again.</h2>
-        <ul class="dots">
-          <li><b>JSON pipeline.</b> For high volumes, source data is extracted, serialised to the ERP's JSON structure, then deserialised and imported. I reused the product's own import pattern instead of inventing a new one.</li>
-          <li><b>Proforma consolidation.</b> POS-related sales, purchase and return data is consolidated through Proforma invoices, and Proforma data drives inter-branch material issue and receipt.</li>
-          <li><b>Validation and logging.</b> Consistency checks run during transformation, and every step is logged so a failure can be traced and fixed.</li>
-          <li><b>Toward one click.</b> The goal was a single run from source to ERP, not repeated manual entry.</li>
-          <li><b>Reusable.</b> It was designed as the foundation for onboarding future clients, not a one-off script.</li>
+  <section class="cut-sec" aria-labelledby="g3">
+    <div class="wrap">
+      <span class="kick">Scope</span>
+      <h2 id="g3">22 business workflows</h2>
+      <p class="narrow" style="margin:0">The application did not copy tables. It replayed the client’s history through the ERP’s own workflows, so imported history behaves like data entered at the counter. It handles gold, silver, diamond, loose diamond and certified diamond items, with their rates, service rates and weights.</p>
+      <ul class="tags" aria-label="Workflows covered">{workflows.map((w) => <li>{w}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="cut-sec" aria-labelledby="g4">
+    <div class="wrap scene split" style="padding:0">
+      <div>
+        <span class="kick">Engineering</span>
+        <h2 id="g4">Reusable design</h2>
+        <ul class="list">
+          <li><b>JSON pipeline.</b> Source data is extracted, serialised to the ERP’s JSON structure, then deserialised and imported. I reused the product’s own import pattern rather than inventing a new one.</li>
+          <li><b>Proforma consolidation.</b> Point-of-sale sales, purchase and return data is consolidated through proforma invoices, which also drive inter-branch material issue and receipt.</li>
+          <li><b>Validation, logging, selective retry.</b> Every step is logged, so a failed record can be traced, fixed and retried without rerunning the batch.</li>
+          <li><b>Reusable.</b> Designed as the base for onboarding future clients, not a one-off script.</li>
         </ul>
       </div>
-      <div class="card rv" style="background:var(--paper)">
-        <div class="flow" aria-label="JSON pipeline">
-          <div class="row"><div class="node"><b>Extract</b><small>client SQL Server</small></div><span class="arr" aria-hidden="true">→</span><div class="node"><b>Serialise</b><small>ERP JSON structure</small></div></div>
-          <div class="row"><div class="node"><b>Deserialise</b><small>validate on the way in</small></div><span class="arr" aria-hidden="true">→</span><div class="node ok"><b>Import</b><small>through ERP workflows</small></div></div>
-        </div>
+      <div class="frame">
+        <div class="slate"><span>Diagram</span><span>JSON pipeline</span></div>
+        <p class="pipe-line" style="margin-top:0.5rem"><span>Extract</span><span class="ar">→</span><span>Serialise</span><span class="ar">→</span><span>Deserialise + validate</span><span class="ar">→</span><span class="on">Import via ERP</span></p>
       </div>
     </div>
   </section>
 
-  <section class="band teal" aria-labelledby="s5">
-    <div class="wrap center" style="max-width:52rem">
-      <p class="eyebrow">Outcome</p>
-      <h2 class="h2 rv" id="s5">The client went live.</h2>
-      <p class="lede">I tested on controlled subsets of real data first, then ran it on a live branch environment and handed it over for client verification. After that it scaled across the head office and branches. Results were checked against the ERP's own stock, cash and bank reports. In May 2026, this work and my ERP development earned me Best Developer of the Month.</p>
+  <section class="cut-sec" aria-labelledby="g5">
+    <div class="wrap narrow" style="margin-inline:auto">
+      <span class="kick">Outcome</span>
+      <h2 id="g5">The client went live</h2>
+      <p>I tested on controlled subsets of real data first, then ran it on a live branch and handed the result to the client to verify. It then scaled to the head office and branches. Results were checked against the ERP’s own stock, cash and bank reports, and the client went live.</p>
+      <p>In May 2026 this work, with my ERP development, earned Best Developer of the Month.</p>
     </div>
   </section>
-</Project>
+
+  <Next href={`${base}work/pursuit/`} label="Extended cut: Pursuit" back="gcc" />
+</Base>

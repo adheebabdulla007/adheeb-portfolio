@@ -1,129 +1,470 @@
 ---
-import { Image } from 'astro:assets';
-import Page from '../layouts/Page.astro';
-import Counter from '../components/Counter.astro';
-import cutout from '../assets/adheeb-cutout.png';
-import { me, projects } from '../data/site';
+import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import Award from '../components/Award.astro';
+import { me, chapters } from '../data/me';
 
 const base = import.meta.env.BASE_URL;
-const art: Record<string, string> = {
-  'gcc-onboarding': `<svg viewBox="0 0 300 300" fill="none"><g stroke="#ff6b4a" stroke-width="2"><rect x="20" y="60" width="90" height="60" rx="12"/><rect x="20" y="140" width="90" height="60" rx="12"/><rect x="20" y="220" width="90" height="60" rx="12"/><path d="M110 90h50M110 170h50M110 250h50M160 90v160"/></g><rect x="180" y="130" width="110" height="80" rx="16" fill="#ff6b4a"/><path d="M160 170h20" stroke="#ff6b4a" stroke-width="2"/></svg>`,
-  'jewellery-erp': `<svg viewBox="0 0 300 300" fill="none"><ellipse cx="170" cy="190" rx="90" ry="96" stroke="#1c1a17" stroke-width="22"/><path d="M120 80l25-40h50l25 40-50 40z" fill="#ff6b4a"/></svg>`,
-  pursuit: `<svg viewBox="0 0 300 300" fill="none" stroke="#171512" stroke-width="2"><circle cx="70" cy="80" r="26"/><circle cx="70" cy="220" r="26"/><rect x="150" y="120" width="120" height="70" rx="16" fill="#171512"/><path d="M96 80c40 0 30 60 54 60M96 220c40 0 30-60 54-60"/></svg>`,
-  'speech-ai': `<svg viewBox="0 0 300 300" fill="none" stroke="#ff6b4a" stroke-width="6" stroke-linecap="round"><path d="M30 150v0M60 120v60M90 90v120M120 130v40M150 70v160M180 110v80M210 140v20M240 100v100M270 150v0"/></svg>`,
-};
+const ch = Object.fromEntries(chapters.map((c) => [c.id, c]));
+const DARK = '#0a0908';
+const LIGHT = '#efe8dc';
+
+// Chapter 1: how one record moves through the onboarding application.
+const pipeline = [
+  { id: 'extract', t: 'Extract', d: 'Read the client’s SQL Server data directly. There was no schema documentation, so tables and their relationships were worked out from the data itself.' },
+  { id: 'map', t: 'Map', d: 'Map each source structure to the ERP schema and to the workflow that should create it: sales, purchase, stock, schemes or vouchers.' },
+  { id: 'validate', t: 'Validate', d: 'Consistency checks run before anything is written: items, weights, rates, parties, and the links between documents.' },
+  { id: 'import', t: 'Import', d: 'Records are serialised to the ERP’s JSON structure and imported through the ERP’s own workflows, so they behave like records entered in the ERP.' },
+  { id: 'retry', t: 'Retry', d: 'Every failure is logged with its record, so it can be fixed and retried on its own without rerunning the whole batch.' },
+  { id: 'reconcile', t: 'Reconcile', d: 'Results are checked against the ERP’s stock, cash and bank reports for the head office and each branch.' },
+];
+
+// Chapter 1: workflows the application reproduces, grouped.
+const coverage = [
+  { g: 'Sales', w: ['Sales Invoice', 'Sales Return', 'General Sales', 'Scheme redemption through sales'] },
+  { g: 'Purchase', w: ['Purchase Invoice', 'Purchase Return', 'General Purchase', 'Consignment'] },
+  { g: 'Stock', w: ['Material Issue', 'Material Receipt', 'Adjustment', 'Inter-Branch Transfer', 'Production', 'Consumption'] },
+  { g: 'Schemes', w: ['Scheme Generator', 'Scheme Receipt', 'Scheme redemption'] },
+  { g: 'Accounts', w: ['Receipt Voucher', 'Payment Voucher', 'Journal Voucher', 'Contra Voucher', 'Petty Cash', 'Gold Payment', 'Gold Payment Return'] },
+];
+
+// Chapter 1: how it grew, in order.
+const growth = [
+  'Customer creation on sample data',
+  'Sales invoices, several scenarios',
+  'Purchases, returns and the POS flow',
+  'Switch to the client’s real data',
+  'Stock, schemes and vouchers linked',
+  'JSON pipeline for high volumes',
+  'Live branch, then head office and branches',
+];
+
+// Chapter 2: startup optimisation demo.
+const masters = ['Cart Tag', 'Cart Item', 'Location', 'Template', 'Cash', 'Exchange Rate', 'Company Profile', 'Payout', 'Price Level', 'Incentive Slab', 'Incentive Program', 'Chart of Inventory', 'Weight Machine', 'Employee Shift'];
+
+// Chapter 2: selected product work, from the work record.
+const work = [
+  { g: 'Sales and purchase', items: [
+    'Reverse calculation in Sales Order for profit and service charge when fixed-item barcodes and adjusted totals are involved.',
+    'Fixed a Sales Invoice that reported insufficient stock while the stock report showed the weight available.',
+    'Added barcode colour, gender and vendor design code to Purchase Invoice and Purchase Return.',
+    'Round-off in Sales Order; payment reference and purity options on invoice prints.',
+  ] },
+  { g: 'Gold savings schemes', items: [
+    'Automatic scheme payment rate: total receipt amount divided by weight.',
+    'Investigated duplicate scheme numbers linked to different parties.',
+    'Fixed scheme closing showing current weight and cash as pending balances.',
+  ] },
+  { g: 'Reports and printing', items: [
+    'Invoice template subtotals under VAT as well as GST.',
+    'Fixed reports that stopped loading at about 20%, one of which also logged the user out.',
+    'Fixed export permissions and Excel exports for several reports.',
+  ] },
+  { g: 'Stock and data', items: [
+    'Traced a 0.001-unit weight difference between a stock report and its Excel export.',
+    'Fixed a false “barcode not in stock” warning in Adjustment Entry by extending a SQL function.',
+    'Live SQL Server fixes for stock, cash, bank, party balance and voucher data.',
+  ] },
+  { g: 'Clients', items: [
+    'On-site discovery with jewellery businesses from December 2025, turning their processes into requirements.',
+  ] },
+];
+
+// Chapter 3: tenant demo data (sample).
+const applicants = [
+  { t: 'A', name: 'Applicant 1', job: 'Backend Developer' },
+  { t: 'B', name: 'Applicant 2', job: 'Store Manager' },
+  { t: 'A', name: 'Applicant 3', job: 'QA Engineer' },
+  { t: 'B', name: 'Applicant 4', job: 'Sales Associate' },
+  { t: 'A', name: 'Applicant 5', job: 'Backend Developer' },
+];
 ---
-<Page>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap">
-      <p class="chip">{me.status}</p>
-      <h1 id="hero-title">Software that <span class="serif">businesses</span> run on.</h1>
-      <p class="who">
-        I'm Adheeb, a <b>.NET software engineer</b>. For the past year I built and fixed a jewellery ERP used by 500+ retailers, and
-        I was the <b>sole developer of the platform that took the company's first GCC client live</b>.
-      </p>
-      <div class="btns">
-        <a class="btn solid" href={`${base}#work`}>See the work</a>
-        <a class="btn line" href={me.whatsapp}>WhatsApp me</a>
+<Base home>
+  <!-- HERO -->
+  <section class="hero tone-dark" aria-labelledby="name">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="mono gold rv">A career in four chapters</p>
+        <h1 id="name" class="rv d1"><span>Adheeb</span><span>Abdulla</span></h1>
+        <p class="hero-role rv d2"><b>Software engineer · .NET</b><span class="mono dim">Dubai</span></p>
+        <p class="hero-lede rv d2">I build business software in C# and SQL Server. When the company expanded into the GCC, I owned the internal application that brought its first GCC client onto the company’s jewellery ERP, as the sole developer.</p>
+        <a class="hero-award rv d2" href="#award"><span class="mono">May 2026</span>Best Developer of the Month</a>
+        <dl class="hero-figs rv d3">
+          <div><dt>Vouchers</dt><dd>130K+</dd></div>
+          <div><dt>Locations</dt><dd>14</dd></div>
+          <div><dt>ERP clients</dt><dd>500+</dd></div>
+        </dl>
+        <div class="btns rv d3">
+          <a class="btn solid" href="#gcc">Play the story</a>
+          <a class="btn" href="#credits">Contact</a>
+        </div>
       </div>
+      <Portrait />
     </div>
   </section>
 
-  <section class="proof" aria-label="Highlights">
-    <ul class="wrap">
-      <li><b>7 months</b><span>to Best Developer of the Month, company-wide (May 2026)</span></li>
-      <li><b>130K+</b><span>vouchers onboarded for a GCC jewellery retailer</span></li>
-      <li><b>14</b><span>locations taken live on the ERP</span></li>
-      <li><b>500+</b><span>retail clients on the ERP I worked on</span></li>
-    </ul>
+  <!-- 01 THE FIRST GCC CLIENT -->
+  <section class="chapter tone-dark" id="gcc" aria-labelledby="h-gcc">
+    <div class="card wrap">
+      <span class="card-tc mono" aria-hidden="true">{ch.gcc.tc}</span>
+      <p class="num rv">Chapter {ch.gcc.n}</p>
+      <h2 id="h-gcc" class="rv d1">{ch.gcc.title}</h2>
+      <div class="lt rv d2"><b>GCC expansion · first client</b><span>Sole developer and owner · Jan – Aug 2026</span></div>
+    </div>
+
+    <div class="wrap scene split">
+      <div class="subs">
+        <p class="sub rv">In January 2026 I was assigned the project: bring the company’s first GCC client, a jewellery retailer with a head office and branches, onto the ERP. It was my first year as a developer, and the work was mine from the first analysis to go-live.</p>
+        <p class="sub rv">Their records sat in an undocumented database. I designed, built and ran the internal application that brought their full history across, as the only developer on it.</p>
+      </div>
+      <div class="figs rv">
+        <div class="fig gold"><b data-count="130" data-suffix="K+">130K+</b><span>vouchers brought across</span></div>
+        <div class="fig"><b data-count="14">14</b><span>locations</span></div>
+        <div class="fig"><b data-count="17" data-suffix="+">17+</b><span>transaction modules</span></div>
+        <div class="fig"><b>1</b><span>developer</span></div>
+      </div>
+    </div>
+
+    <div class="wrap scene">
+      <div class="scene-head rv">
+        <h3>How a record moves</h3>
+        <p class="dim">Select a stage.</p>
+      </div>
+      <div class="flow rv" data-flow>
+        <div class="flow-track" aria-hidden="true">
+          <span class="db-label">Client DB</span>
+          <div class="flow-line">
+            {pipeline.map((_, i) => <i class="dot" data-dot={i}></i>)}
+            {Array.from({ length: 6 }, (_, i) => <b class="tok" style={`--i:${i}`}></b>)}
+          </div>
+          <span class="db-label gold">ERP</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Stages of the application">
+          {pipeline.map((p, i) => (
+            <button role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i={i}>
+              <span class="mono">{String(i + 1).padStart(2, '0')}</span>{p.t}
+            </button>
+          ))}
+        </div>
+        {pipeline.map((p, i) => (
+          <div class="tabpanel" role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={i !== 0}>
+            <p>{p.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="wrap scene split">
+      <div>
+        <div class="scene-head rv">
+          <h3>What it covers</h3>
+          <p class="dim">22 ERP workflows, replayed in order so stock, schemes and accounts stay consistent. Gold, silver, diamond, loose diamond and certified diamond items, with their rates and weights.</p>
+        </div>
+      </div>
+      <div class="cover rv" data-cover>
+        <div class="seg" role="group" aria-label="Filter workflows">
+          <button type="button" aria-pressed="true" data-g="all">All</button>
+          {coverage.map((c) => <button type="button" aria-pressed="false" data-g={c.g}>{c.g}</button>)}
+        </div>
+        <ul class="chips" aria-live="polite">
+          {coverage.flatMap((c) => c.w.map((w) => <li data-g={c.g}>{w}</li>))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="wrap scene">
+      <div class="scene-head rv">
+        <h3>How it grew</h3>
+        <p class="dim">One workflow at a time, each proven on sample data before it touched real data.</p>
+      </div>
+      <ol class="track rv" tabindex="0" aria-label="How the application grew, in order">
+        {growth.map((g, i) => <li class={i === growth.length - 1 ? 'end' : ''}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{g}</li>)}
+      </ol>
+      <div class="outcome rv">
+        <p class="sub">The client went live on the ERP with the current year (Jan – Aug 2026) and its transaction history.</p>
+      </div>
+      <div class="btns rv"><a class="btn solid" href={`${base}work/gcc-onboarding/`}>Read the full case study</a></div>
+      <Award />
+    </div>
   </section>
 
-  <section class="band" id="work" aria-labelledby="work-title">
-    <div class="wrap">
-      <div class="center rv">
-        <p class="eyebrow">The work</p>
-        <h2 class="h2" id="work-title">What I’ve built.</h2>
+  <!-- 02 THE PRODUCT -->
+  <section class="chapter tone-light fade-top" id="product" aria-labelledby="h-product" style={`--from:${DARK}`}>
+    <div class="card wrap fade">
+      <span class="card-tc mono" aria-hidden="true">{ch.product.tc}</span>
+      <p class="num rv">Chapter {ch.product.n}</p>
+      <h2 id="h-product" class="rv d1">{ch.product.title}</h2>
+      <div class="lt rv d2"><b>Jewellery ERP</b><span>Software developer · Oct 2025 – Aug 2026</span></div>
+    </div>
+    <div class="wrap scene split">
+      <div class="subs">
+        <p class="sub rv">Alongside the GCC work, I worked on the product itself: a jewellery ERP for retail, wholesale and manufacturing.</p>
+        <p class="sub rv">Features, defect fixes, reports, imports and production support, in C#, .NET Framework, WPF and SQL Server.</p>
       </div>
-      <div class="lineup">
-        {projects.map((p) => (
-          <a class={`tile ${p.tone} rv`} href={`${base}work/${p.slug}/`}>
-            <div>
-              <p class="k">{p.kicker}</p>
-              <h3>{p.name}</h3>
-              <p>{p.line}</p>
-            </div>
-            <span class="go">Explore</span>
-            <span class="art" aria-hidden="true" set:html={art[p.slug]} />
-          </a>
+      <div class="figs rv">
+        <div class="fig"><b data-count="500" data-suffix="+">500+</b><span>clients</span></div>
+        <div class="fig"><b data-count="1000" data-suffix="+">1,000+</b><span>active showrooms</span></div>
+      </div>
+    </div>
+
+    <div class="wrap scene split">
+      <div class="scene-head rv">
+        <h3>Faster startup</h3>
+        <p class="dim">The app loaded 14 sets of master data before anyone could work. I changed each one to load only when it is needed. Switch between the two to see the difference.</p>
+        <p class="caption">Illustration of the change, not measured timings.</p>
+      </div>
+      <div class="boot rv" data-boot>
+        <div class="seg" role="group" aria-label="Startup mode">
+          <button type="button" aria-pressed="true" data-mode="before">Before</button>
+          <button type="button" aria-pressed="false" data-mode="after">After</button>
+        </div>
+        <div class="boot-screen">
+          <p class="boot-status mono" aria-live="polite" data-boot-status>Ready</p>
+          <ul class="boot-list">
+            {masters.map((m) => <li><button type="button" data-m={m}>{m}</button></li>)}
+          </ul>
+        </div>
+        <p class="caption" data-boot-hint>Before: everything loads at startup. After: tap a module to load it.</p>
+      </div>
+    </div>
+
+    <div class="wrap scene">
+      <div class="scene-head rv">
+        <h3>Selected work</h3>
+        <p class="dim">From my work record. Open a group.</p>
+      </div>
+      <div class="acc rv">
+        {work.map((w, i) => (
+          <details open={i === 0}>
+            <summary><span>{w.g}</span><span class="mono dim">{w.items.length}</span></summary>
+            <ul>{w.items.map((t) => <li>{t}</li>)}</ul>
+          </details>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="band teal" aria-labelledby="counter-title">
-    <div class="wrap">
-      <div class="rv">
-        <p class="eyebrow">Try it</p>
-        <h2 class="h2" id="counter-title">Ring up a sale.</h2>
-        <p class="lede">At a jewellery counter, one sale is weight × gold rate, plus making charges, plus VAT. It also moves a tagged item out of stock and posts to the accounts. That's the domain I build for. Try it below.</p>
-      </div>
-      <Counter />
-      <p class="note">A simplified illustration with sample data. It isn't company software.</p>
+  <!-- 03 PURSUIT -->
+  <section class="chapter tone-dark fade-top" id="pursuit" aria-labelledby="h-pursuit" style={`--from:${LIGHT}`}>
+    <div class="card wrap fade">
+      <span class="card-tc mono" aria-hidden="true">{ch.pursuit.tc}</span>
+      <p class="num rv">Chapter {ch.pursuit.n}</p>
+      <h2 id="h-pursuit" class="rv d1">{ch.pursuit.title}</h2>
+      <div class="lt rv d2"><b>Pursuit · open source</b><span>ASP.NET Core · .NET 10 · React</span></div>
     </div>
-  </section>
-
-  <section class="band" id="about" aria-labelledby="about-title">
-    <div class="wrap about">
-      <figure class="about-photo rv">
-        <Image src={cutout} alt="Adheeb Abdulla" widths={[360, 560, 800]} sizes="(max-width: 54rem) 90vw, 30rem" format="webp" />
-        <figcaption>Dubai, UAE</figcaption>
-      </figure>
-      <div class="story rv">
-        <p class="eyebrow">About</p>
-        <h2 class="h2" id="about-title" style="margin-bottom:2rem">I learn the business first.</h2>
-        <p>I joined Logiology in October 2025 to work on their jewellery ERP: sales, purchase, schemes, reports and printing. By December I was on site with clients, turning how their shops actually work into requirements.</p>
-        <p>In January the company started its first GCC expansion, and I was given the onboarding application to build from scratch. I owned it alone, from the first automated customer record to a live client.</p>
-        <p>Now I'm in Dubai, looking for my next team.</p>
-        <div class="award">
-          <b>Best Developer of the Month, May 2026</b>
-          <span>Company-wide, among junior and senior engineers. For ERP development and ownership of the GCC onboarding application.</span>
-        </div>
+    <div class="wrap scene">
+      <div class="subs narrow" style="margin-inline:0">
+        <p class="sub rv">Pursuit is my own project: a multi-tenant hiring platform on ASP.NET Core and .NET 10. I built it to practise tenant isolation, session security and testing.</p>
       </div>
-    </div>
-    <div class="wrap about about-more">
-      <div class="rv">
-        <ol class="steps-list" aria-label="Experience and education">
-          <li><span class="when">2026 –</span><div><b>Dubai</b><span>Open to Software Engineer, .NET Developer and Technical Consultant roles</span></div></li>
-          <li><span class="when">Oct 25 – Aug 26</span><div><b>Software Developer, Logiology Solutions</b><span>Jewellery ERP · GCC onboarding platform</span></div></li>
-          <li><span class="when">Aug – Sep 25</span><div><b>AI/ML Trainee, HeveaHill Technologies</b><span>Healthcare voice agent prototype</span></div></li>
-          <li><span class="when">2021 – 25</span><div><b>B.Tech, Information Technology</b><span>College of Engineering Thalassery</span></div></li>
-        </ol>
+      <div class="demos">
+        <article class="demo rv" data-tenant>
+          <h3>Tenant isolation</h3>
+          <p class="dim">Each company sees only its own applicants. EF Core query filters apply this to every query.</p>
+          <div class="seg" role="group" aria-label="Signed in as">
+            <button type="button" aria-pressed="true" data-t="A">Company A</button>
+            <button type="button" aria-pressed="false" data-t="B">Company B</button>
+          </div>
+          <ul class="rows" aria-live="polite">
+            {applicants.map((a) => <li data-t={a.t}><span>{a.name}</span><span class="dim">{a.job}</span></li>)}
+          </ul>
+          <p class="caption">Sample data.</p>
+        </article>
+        <article class="demo rv d1" data-tokens>
+          <h3>Token rotation</h3>
+          <p class="dim">Each refresh issues a new token and retires the old one. Replaying a retired token revokes the whole session.</p>
+          <ol class="chain" aria-live="polite" data-chain></ol>
+          <div class="btns">
+            <button type="button" class="btn" data-act="refresh">Refresh</button>
+            <button type="button" class="btn" data-act="replay">Replay an old token</button>
+            <button type="button" class="btn" data-act="reset">Reset</button>
+          </div>
+          <p class="caption">Simulation of the behaviour.</p>
+        </article>
       </div>
-      <div class="rv">
-        <div class="skills" style="margin-top:0">
-          <div><h4>Backend</h4><p>C#, .NET 10, .NET Framework, ASP.NET Core, Entity Framework, LINQ, WPF, WCF</p></div>
-          <div><h4>Data</h4><p>SQL Server, T-SQL, Redis, RabbitMQ, JSON pipelines</p></div>
-          <div><h4>ERP domain</h4><p>Sales and purchase, inventory, schemes, accounting vouchers, multi-branch, GST and VAT</p></div>
-          <div><h4>Testing and tools</h4><p>xUnit, Testcontainers, Playwright, FlaUI, Git, Azure DevOps, Docker, GitHub Actions</p></div>
-          <div><h4>Front end</h4><p>React, TypeScript</p></div>
-        </div>
+      <ul class="tags rv" aria-label="Pursuit stack">
+        <li>Clean Architecture</li><li>EF Core</li><li>SQL Server</li><li>Testcontainers</li><li>Playwright · 3 browsers</li><li>Redis</li><li>RabbitMQ outbox</li><li>Azure Blob Storage</li><li>Docker Compose</li><li>GitHub Actions</li>
+      </ul>
+      <div class="btns rv">
+        <a class="btn solid" href={`${base}work/pursuit/`}>Read the full case study</a>
+        <a class="btn" href={me.pursuit}>Source on GitHub</a>
       </div>
     </div>
   </section>
 
-  <section class="band teal contact" id="contact" aria-labelledby="contact-title">
-    <div class="wrap">
-      <p class="eyebrow">Contact</p>
-      <h2 id="contact-title" class="rv">Let's talk.</h2>
-      <p class="lede">I'm in Dubai and can start now. The fastest way to reach me is WhatsApp or a call.</p>
-      <div class="ways">
-        <a href={me.whatsapp}><span>WhatsApp</span><b>Message me</b></a>
-        <a href={me.tel}><span>Call</span><b>{me.phone}</b></a>
-        <a href={`mailto:${me.email}`}><span>Email</span><b>{me.email}</b></a>
-        <a href={me.linkedin}><span>LinkedIn</span><b>adheeb-abdullavp</b></a>
-        <a href={me.github}><span>GitHub</span><b>adheebabdulla007</b></a>
-        <a href={`${base}${me.cv}`}><span>CV</span><b>Download PDF</b></a>
+  <!-- 04 NOW -->
+  <section class="chapter tone-light fade-top" id="now" aria-labelledby="h-now" style={`--from:${DARK}`}>
+    <div class="card wrap fade short-card">
+      <span class="card-tc mono" aria-hidden="true">{ch.now.tc}</span>
+      <p class="num rv">Chapter {ch.now.n}</p>
+      <h2 id="h-now" class="rv d1">{ch.now.title}</h2>
+      <div class="lt rv d2"><b>Dubai</b><span>Software engineer · .NET</span></div>
+    </div>
+    <div class="wrap scene">
+      <div class="subs narrow" style="margin-inline:0">
+        <p class="sub rv">I’m based in Dubai and open to software engineer and .NET developer roles, where I can own a product area end to end.</p>
       </div>
     </div>
+
+    <div class="wrap short" id="short" aria-labelledby="h-short">
+      <h2 id="h-short">The one-minute version</h2>
+      <dl class="facts">
+        <div><dt>Role</dt><dd>Software engineer, .NET. Open to Software Engineer, .NET Developer and Technical Consultant roles.</dd></div>
+        <div><dt>Location</dt><dd>Dubai, UAE.</dd></div>
+        <div><dt>Experience</dt><dd>Software Developer, Logiology Solutions, Oct 2025 – Aug 2026. Jewellery ERP used by 500+ clients and 1,000+ showrooms.</dd></div>
+        <div><dt>Ownership</dt><dd>Sole developer and owner of the internal application that onboarded the company’s first GCC client, part of its GCC expansion: 130K+ vouchers, 14 locations, 17+ transaction modules. Client went live.</dd></div>
+        <div><dt>Recognition</dt><dd>Best Developer of the Month, May 2026.</dd></div>
+        <div><dt>Stack</dt><dd>C#, .NET Framework, ASP.NET Core (.NET 10), SQL Server, T-SQL, Entity Framework, WPF, React, TypeScript, Redis, RabbitMQ, Docker.</dd></div>
+        <div><dt>Before</dt><dd>AI/ML trainee, HeveaHill Technologies, 2025: voice-agent prototype. B.Tech, Information Technology, 2021 – 2025.</dd></div>
+      </dl>
+    </div>
   </section>
-</Page>
+
+  <!-- CREDITS -->
+  <section class="credits tone-dark fade-top" id="credits" aria-labelledby="h-credits" style={`--from:${LIGHT}`}>
+    <div class="wrap">
+      <p class="kick">End credits</p>
+      <h2 id="h-credits">Let’s talk</h2>
+      <dl class="roll">
+        <div><dt>Languages</dt><dd>C# · T-SQL · TypeScript</dd></div>
+        <div><dt>Frameworks</dt><dd>.NET · ASP.NET Core · EF Core · WPF · React</dd></div>
+        <div><dt>Data</dt><dd>SQL Server · Redis · RabbitMQ</dd></div>
+        <div><dt>Testing</dt><dd>xUnit · Testcontainers · Playwright · FlaUI</dd></div>
+      </dl>
+      <div class="contact">
+        <a class="big" href={me.tel}>{me.phone}</a>
+        <a class="big mail" href={`mailto:${me.email}`}>{me.email.split('@')[0]}@<wbr />{me.email.split('@')[1]}</a>
+        <div class="btns">
+          <a class="btn solid" href={me.whatsapp}>WhatsApp</a>
+          <a class="btn" href={me.linkedin}>LinkedIn</a>
+          <a class="btn" href={me.github}>GitHub</a>
+          <a class="btn" href={`${base}${me.cv}`}>Download CV</a>
+        </div>
+      </div>
+      <p class="fin">End</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Chapter 1: stage tabs (arrow keys move between tabs).
+  const flow = document.querySelector<HTMLElement>('[data-flow]');
+  if (flow) {
+    const tabs = [...flow.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, j) => {
+        const on = i === j;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+      flow.style.setProperty('--stage', String(i));
+      flow.querySelectorAll('.dot').forEach((d, j) => d.classList.toggle('on', j <= i));
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const k = e.key;
+        if (k === 'ArrowRight' || k === 'ArrowDown') { e.preventDefault(); select((i + 1) % tabs.length, true); }
+        if (k === 'ArrowLeft' || k === 'ArrowUp') { e.preventDefault(); select((i - 1 + tabs.length) % tabs.length, true); }
+        if (k === 'Home') { e.preventDefault(); select(0, true); }
+        if (k === 'End') { e.preventDefault(); select(tabs.length - 1, true); }
+      });
+    });
+    select(0);
+  }
+
+  // Segmented filters: one pressed button per group.
+  const seg = (root: Element, onPick: (b: HTMLButtonElement) => void) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('.seg button')];
+    btns.forEach((b) => b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      onPick(b);
+    }));
+  };
+
+  // Chapter 1: coverage filter.
+  const cover = document.querySelector('[data-cover]');
+  if (cover) seg(cover, (b) => {
+    cover.querySelectorAll<HTMLElement>('.chips li').forEach((li) => { li.hidden = b.dataset.g !== 'all' && li.dataset.g !== b.dataset.g; });
+  });
+
+  // Chapter 2: startup demo.
+  const boot = document.querySelector<HTMLElement>('[data-boot]');
+  if (boot) {
+    const items = [...boot.querySelectorAll<HTMLButtonElement>('.boot-list button')];
+    const status = boot.querySelector<HTMLElement>('[data-boot-status]')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let mode = 'before';
+    let timer = 0;
+    const run = () => {
+      clearTimeout(timer);
+      items.forEach((b) => b.classList.remove('loaded', 'loading'));
+      if (mode === 'before') {
+        let k = 0;
+        status.textContent = 'Starting: loading 14 of 14…';
+        const next = () => {
+          if (k > 0) { items[k - 1].classList.remove('loading'); items[k - 1].classList.add('loaded'); }
+          if (k === items.length) { status.textContent = 'Ready after loading all 14'; return; }
+          items[k].classList.add('loading');
+          k++;
+          timer = window.setTimeout(next, still ? 0 : 160);
+        };
+        next();
+      } else {
+        status.textContent = 'Ready. Nothing loaded yet';
+      }
+    };
+    items.forEach((b) => b.addEventListener('click', () => {
+      if (mode !== 'after' || b.classList.contains('loaded')) return;
+      b.classList.add('loading');
+      setTimeout(() => {
+        b.classList.replace('loading', 'loaded');
+        const n = items.filter((x) => x.classList.contains('loaded')).length;
+        status.textContent = `Ready. ${n} loaded on demand`;
+      }, still ? 0 : 300);
+    }));
+    seg(boot, (b) => { mode = b.dataset.mode!; boot.dataset.mode = mode; run(); });
+    boot.dataset.mode = mode;
+    // Play the "before" startup once when it comes into view.
+    const io = new IntersectionObserver((l) => { if (l[0].isIntersecting) { io.disconnect(); run(); } }, { threshold: 0.4 });
+    io.observe(boot);
+  }
+
+  // Chapter 3: tenant demo.
+  const tenant = document.querySelector('[data-tenant]');
+  if (tenant) {
+    const show = (t: string) => tenant.querySelectorAll<HTMLElement>('.rows li').forEach((li) => { li.hidden = li.dataset.t !== t; });
+    seg(tenant, (b) => show(b.dataset.t!));
+    show('A');
+  }
+
+  // Chapter 3: token rotation demo.
+  const tok = document.querySelector<HTMLElement>('[data-tokens]');
+  if (tok) {
+    const chain = tok.querySelector<HTMLElement>('[data-chain]')!;
+    let n = 1; let revoked = false;
+    const draw = () => {
+      chain.innerHTML = '';
+      for (let i = 1; i <= n; i++) {
+        const li = document.createElement('li');
+        li.textContent = `T${i}`;
+        li.className = revoked ? 'revoked' : i === n ? 'live' : 'used';
+        li.title = revoked ? 'revoked' : i === n ? 'current' : 'retired';
+        chain.appendChild(li);
+      }
+      const s = document.createElement('li');
+      s.className = 'state';
+      s.textContent = revoked ? 'Session revoked' : `Current: T${n}`;
+      chain.appendChild(s);
+    };
+    tok.addEventListener('click', (e) => {
+      const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+      if (act === 'refresh' && !revoked) n = Math.min(n + 1, 6);
+      if (act === 'replay' && n > 1) revoked = true;
+      if (act === 'reset') { n = 1; revoked = false; }
+      draw();
+    });
+    draw();
+  }
+</script>

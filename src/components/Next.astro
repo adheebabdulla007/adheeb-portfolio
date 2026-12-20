@@ -1,0 +1,30 @@
+---
+import { me } from '../data/me';
+interface Props {
+  href: string;
+  label: string;
+  /** Chapter on the home page this page belongs to, so "Back" returns to it. */
+  back: string;
+}
+const { href, label, back } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<section class="next" id="credits" aria-labelledby="h-next">
+  <div class="wrap">
+    <p class="mono gold">Up next</p>
+    <h2 id="h-next" class="vh">Next and contact</h2>
+    <div class="btns" style="margin:1rem 0 3rem">
+      <a class="btn solid" href={href}>{label}</a>
+      <a class="btn" href={`${base}#${back}`}>Back to the story</a>
+    </div>
+    <div class="contact" style="justify-content:start">
+      <a class="big" href={me.tel}>{me.phone}</a>
+      <a class="big mail" href={`mailto:${me.email}`}>{me.email.split('@')[0]}@<wbr />{me.email.split('@')[1]}</a>
+      <div class="btns" style="justify-content:start">
+        <a class="btn" href={me.whatsapp}>WhatsApp</a>
+        <a class="btn" href={me.linkedin}>LinkedIn</a>
+        <a class="btn" href={`${base}${me.cv}`}>Download CV</a>
+      </div>
+    </div>
+  </div>
+</section>
